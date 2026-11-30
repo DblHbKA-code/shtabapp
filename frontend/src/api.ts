@@ -73,33 +73,63 @@ async function refreshAccess(): Promise<boolean> {
   return refreshing
 }
 
+/** Запрос с повтором после обновления токена; тело может быть JSON или FormData. */
+async function request(path: string, method: string, body?: unknown, auth = true) {
+  const doFetch = () => {
+    const headers: Record<string, string> = {}
+    const isForm = body instanceof FormData
+    if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
+    if (auth && tokens.access) headers.Authorization = `Bearer ${tokens.access}`
+    return fetch(`/api${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+    })
+  }
+  let resp = await doFetch()
+  if (resp.status === 401 && auth && (await refreshAccess())) {
+    resp = await doFetch()
+  }
+  return resp
+}
+
+async function parseError(resp: Response): Promise<ApiError> {
+  const text = await resp.text()
+  let data: unknown = null
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    data = null
+  }
+  return new ApiError(resp.status, data)
+}
+
+/** Скачивает файл с API (например, выгрузку Excel) и отдаёт его браузеру. */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const resp = await request(path, 'GET')
+  if (!resp.ok) throw await parseError(resp)
+  saveBlob(await resp.blob(), filename)
+}
+
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export async function api<T = unknown>(
   path: string,
   options: { method?: string; body?: unknown; auth?: boolean } = {},
 ): Promise<T> {
   const { method = 'GET', body, auth = true } = options
-
-  const doFetch = () => {
-    const headers: Record<string, string> = {}
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
-    if (auth && tokens.access) headers.Authorization = `Bearer ${tokens.access}`
-    return fetch(`/api${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    })
-  }
-
-  let resp = await doFetch()
-  if (resp.status === 401 && auth && (await refreshAccess())) {
-    resp = await doFetch()
-  }
-
-  const text = await resp.text()
-  const data = text ? JSON.parse(text) : null
+  const resp = await request(path, method, body, auth)
   if (!resp.ok) {
     if (resp.status === 401 && auth) tokens.clear()
-    throw new ApiError(resp.status, data)
+    throw await parseError(resp)
   }
-  return data as T
+  const text = await resp.text()
+  return (text ? JSON.parse(text) : null) as T
 }

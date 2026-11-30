@@ -1,3 +1,120 @@
-from django.db import models
+"""Структура Штаба: отряды, должности в Штабе, членство бойцов в отрядах."""
 
-# Create your models here.
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+
+class Squad(models.Model):
+    class Direction(models.TextChoices):
+        SSHO = 'ssho', 'ССхО — сельскохозяйственный'
+        SSO = 'sso', 'ССО — строительный'
+        SPO = 'spo', 'СПО — педагогический'
+        SSERVO = 'sservo', 'ССервО — сервисный'
+        SPUTO = 'sputo', 'СПутО — путинный'
+        SEO = 'seo', 'СЭО — энергетический'
+        SOP = 'sop', 'СОП — проводников'
+        SMO = 'smo', 'СМО — медицинский'
+        OTHER = 'other', 'Другое'
+
+    name = models.CharField('название', max_length=150, unique=True)
+    direction = models.CharField('направление', max_length=16, choices=Direction.choices)
+    emblem = models.ImageField('эмблема', upload_to='squads/', null=True, blank=True)
+    founded_year = models.PositiveSmallIntegerField('год основания', null=True, blank=True)
+    description = models.TextField('описание', blank=True)
+    is_active = models.BooleanField('действующий', default=True)
+
+    class Meta:
+        verbose_name = 'отряд'
+        verbose_name_plural = 'отряды'
+        ordering = ['name']
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Membership(models.Model):
+    """Состоит ли пользователь в отряде и в какой должности."""
+
+    class Position(models.TextChoices):
+        COMMANDER = 'commander', 'Командир'
+        COMMISSAR = 'commissar', 'Комиссар'
+        METHODIST = 'methodist', 'Методист'
+        PRESS_HEAD = 'press_head', 'Руководитель пресс-службы'
+        FIGHTER = 'fighter', 'Боец'
+        CANDIDATE = 'candidate', 'Кандидат'
+
+    COMMAND_POSITIONS = (
+        Position.COMMANDER, Position.COMMISSAR, Position.METHODIST, Position.PRESS_HEAD,
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='memberships', verbose_name='пользователь',
+    )
+    squad = models.ForeignKey(
+        Squad, on_delete=models.CASCADE, related_name='memberships', verbose_name='отряд',
+    )
+    position = models.CharField(
+        'должность', max_length=16, choices=Position.choices, default=Position.FIGHTER,
+    )
+    joined_at = models.DateField('дата вступления', auto_now_add=True)
+    left_at = models.DateField('дата выхода', null=True, blank=True)
+    is_active = models.BooleanField('действует', default=True)
+
+    class Meta:
+        verbose_name = 'членство в отряде'
+        verbose_name_plural = 'членство в отрядах'
+        ordering = ['squad', 'user__last_name', 'user__first_name']
+        constraints = [
+            # Боец одновременно состоит только в одном отряде
+            models.UniqueConstraint(
+                fields=['user'], condition=Q(is_active=True), name='one_active_squad_per_user',
+            ),
+        ]
+
+    @property
+    def is_command(self) -> bool:
+        return self.position in self.COMMAND_POSITIONS
+
+    def __str__(self) -> str:
+        return f'{self.user} — {self.get_position_display()} ({self.squad})'
+
+
+class HQPosition(models.Model):
+    """Должность пользователя в Штабе."""
+
+    class Role(models.TextChoices):
+        COMMANDER = 'commander', 'Командир Штаба'
+        COMMISSAR = 'commissar', 'Комиссар Штаба'
+        METHODIST = 'methodist', 'Методист Штаба'
+        PRESS_HEAD = 'press_head', 'Руководитель пресс-службы Штаба'
+        DIRECTION_HEAD = 'direction_head', 'Руководитель направления'
+        SPECIALIST = 'specialist', 'Специалист Штаба'
+
+    LEADERSHIP_ROLES = (Role.COMMANDER, Role.COMMISSAR, Role.METHODIST, Role.PRESS_HEAD)
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='hq_positions', verbose_name='пользователь',
+    )
+    role = models.CharField('должность', max_length=16, choices=Role.choices)
+    direction = models.CharField(
+        'направление работы', max_length=100, blank=True,
+        help_text='Для руководителей направлений и специалистов: спорт, творчество, ДОБРО…',
+    )
+    started_at = models.DateField('с', auto_now_add=True)
+    is_active = models.BooleanField('действует', default=True)
+
+    class Meta:
+        verbose_name = 'должность в Штабе'
+        verbose_name_plural = 'должности в Штабе'
+        ordering = ['role', 'user__last_name']
+
+    @property
+    def is_leadership(self) -> bool:
+        return self.role in self.LEADERSHIP_ROLES
+
+    def __str__(self) -> str:
+        suffix = f' ({self.direction})' if self.direction else ''
+        return f'{self.get_role_display()}{suffix}: {self.user}'

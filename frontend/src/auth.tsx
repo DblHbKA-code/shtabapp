@@ -15,6 +15,26 @@ export interface Me {
   photo: string | null
   must_change_password: boolean
   is_staff: boolean
+  membership: {
+    id: number
+    squad_id: number
+    squad_name: string
+    position: string
+    position_display: string
+    is_command: boolean
+  } | null
+  hq_positions: { id: number; role: string; role_display: string; direction: string }[]
+  permissions: {
+    is_hq_leadership: boolean
+    is_hq_staff: boolean
+    commanded_squad_ids: number[]
+  }
+}
+
+/** Может ли пользователь управлять составом отряда. */
+export function canManageSquad(user: Me | null, squadId: number): boolean {
+  if (!user) return false
+  return user.permissions.is_hq_leadership || user.permissions.commanded_squad_ids.includes(squadId)
 }
 
 interface AuthState {

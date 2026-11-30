@@ -5,7 +5,10 @@ import { useAuth } from './auth'
 import { Layout } from './Layout'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { HomePage } from './pages/HomePage'
+import { HQPage } from './pages/HQPage'
 import { LoginPage } from './pages/LoginPage'
+import { SquadPage } from './pages/SquadPage'
+import { SquadsPage } from './pages/SquadsPage'
 
 /** Пускает только вошедших; с временным паролем отправляет на смену пароля. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -46,6 +49,9 @@ export default function App() {
         }
       >
         <Route index element={<HomePage />} />
+        <Route path="squads" element={<SquadsPage />} />
+        <Route path="squads/:id" element={<SquadPage />} />
+        <Route path="hq" element={<HQPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
