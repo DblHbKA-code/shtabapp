@@ -90,6 +90,23 @@ npm --prefix frontend run build
 только руководство Штаба. Командир отряда управляет бойцами и кандидатами.
 В отряде можно состоять только в одном одновременно.
 
+### Мероприятия (этап 2)
+
+| Метод | Путь | Что делает |
+|---|---|---|
+| GET | `/api/events/?scope=upcoming\|past&mine=1&pending=1&sphere=&organizer_squad=&hq=1` | список |
+| POST | `/api/events/` | создать черновик (Штаб: руководство и руководители направлений; отряд: командный состав) |
+| GET, PATCH, DELETE | `/api/events/{id}/` | карточка с правами текущего пользователя; удалить можно только черновик |
+| POST | `/api/events/{id}/submit/` | черновик → опубликовано (Штаб) или на согласование (отряд) |
+| POST | `/api/events/{id}/approve/`, `reject/` (`comment`), `cancel/` | согласование и отмена |
+| GET, POST | `/api/events/{id}/participants/` | участники; `{}` — записаться самому, `{user_ids}` — заявить бойцов своего отряда |
+| DELETE | `/api/events/{id}/participants/{pid}/` | отписаться или убрать участника |
+| POST | `/api/events/{id}/attendance/` | `{items: [{id, attended, role}]}` — отметка присутствия после начала |
+| GET, POST | `/api/events/{id}/tasks/` | задачи подготовки |
+| PATCH, DELETE | `/api/events/tasks/{id}/` | ответственный может менять только статус |
+| GET | `/api/events/tasks/mine/` | мои незакрытые задачи |
+| GET | `/api/events/spheres/` | сферы (справочник в админке) |
+
 ## Переменные окружения (продакшен)
 
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.

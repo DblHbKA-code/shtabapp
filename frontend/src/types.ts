@@ -87,6 +87,106 @@ export interface UserBrief {
   must_change_password: boolean
 }
 
+// --- Мероприятия ---
+
+export interface Sphere {
+  id: number
+  name: string
+}
+
+export type EventStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'cancelled'
+export type RegistrationMode = 'command' | 'self' | 'both'
+
+export const REGISTRATION_MODES: { value: RegistrationMode; label: string }[] = [
+  { value: 'both', label: 'Бойцы сами и командный состав' },
+  { value: 'self', label: 'Бойцы записываются сами' },
+  { value: 'command', label: 'Только командный состав заявляет' },
+]
+
+export const EVENT_STATUS_COLORS: Record<EventStatus, string> = {
+  draft: 'gray',
+  pending: 'yellow',
+  published: 'green',
+  rejected: 'red',
+  cancelled: 'dark',
+}
+
+export interface EventPermissions {
+  can_edit: boolean
+  can_review: boolean
+  can_manage_tasks: boolean
+  self_registration_error: string | null
+  registrable_squad_ids: number[]
+  can_mark_attendance: boolean
+}
+
+export interface ShtabEvent {
+  id: number
+  title: string
+  description: string
+  sphere: number
+  sphere_name: string
+  location: string
+  starts_at: string
+  ends_at: string
+  organizer_squad: number | null
+  organizer_name: string
+  created_by_name: string
+  status: EventStatus
+  status_display: string
+  review_comment: string
+  capacity: number | null
+  registration_mode: RegistrationMode
+  registration_mode_display: string
+  open_to_all_squads: boolean
+  participants_count: number
+  attended_count: number
+  has_started: boolean
+  has_ended: boolean
+  my_participation: { id: number; role: ParticipationRole; attended: boolean } | null
+  permissions: EventPermissions | null
+}
+
+export type ParticipationRole = 'participant' | 'organizer' | 'winner'
+
+export const PARTICIPATION_ROLES: { value: ParticipationRole; label: string }[] = [
+  { value: 'participant', label: 'Участник' },
+  { value: 'organizer', label: 'Организатор' },
+  { value: 'winner', label: 'Победитель / призёр' },
+]
+
+export interface Participation {
+  id: number
+  user_id: number
+  full_name: string
+  squad: number | null
+  squad_name: string | null
+  role: ParticipationRole
+  role_display: string
+  attended: boolean
+}
+
+export type TaskStatus = 'todo' | 'in_progress' | 'done'
+
+export const TASK_STATUSES: { value: TaskStatus; label: string }[] = [
+  { value: 'todo', label: 'К выполнению' },
+  { value: 'in_progress', label: 'В работе' },
+  { value: 'done', label: 'Готово' },
+]
+
+export interface EventTask {
+  id: number
+  event: number
+  event_title: string
+  event_starts_at: string
+  title: string
+  assignee: number | null
+  assignee_name: string | null
+  due_date: string | null
+  status: TaskStatus
+  status_display: string
+}
+
 export interface Credentials {
   full_name: string
   username: string

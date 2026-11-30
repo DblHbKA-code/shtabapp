@@ -11,6 +11,7 @@ export function Layout() {
 
   const links = [
     { to: '/', label: 'Главная', exact: true },
+    { to: '/events', label: 'Мероприятия', exact: false },
     ...(user?.membership
       ? [{ to: `/squads/${user.membership.squad_id}`, label: `Мой отряд: ${user.membership.squad_name}`, exact: true }]
       : []),

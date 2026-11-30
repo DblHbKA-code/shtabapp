@@ -28,6 +28,8 @@ export interface Me {
     is_hq_leadership: boolean
     is_hq_staff: boolean
     commanded_squad_ids: number[]
+    can_create_hq_events: boolean
+    can_review_events: boolean
   }
 }
 

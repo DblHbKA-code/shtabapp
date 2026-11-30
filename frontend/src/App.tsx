@@ -4,6 +4,9 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { Layout } from './Layout'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
+import { EventFormPage } from './pages/EventFormPage'
+import { EventPage } from './pages/EventPage'
+import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
 import { HQPage } from './pages/HQPage'
 import { LoginPage } from './pages/LoginPage'
@@ -52,6 +55,10 @@ export default function App() {
         <Route path="squads" element={<SquadsPage />} />
         <Route path="squads/:id" element={<SquadPage />} />
         <Route path="hq" element={<HQPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="events/new" element={<EventFormPage />} />
+        <Route path="events/:id" element={<EventPage />} />
+        <Route path="events/:id/edit" element={<EventFormPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

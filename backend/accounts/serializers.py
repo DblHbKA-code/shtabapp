@@ -37,12 +37,15 @@ class MeSerializer(serializers.ModelSerializer):
         ]
 
     def get_permissions(self, user):
+        from events.permissions import can_create_hq_events, can_review_events
         from org.permissions import commanded_squad_ids, is_hq_leadership, is_hq_staff
 
         return {
             'is_hq_leadership': is_hq_leadership(user),
             'is_hq_staff': is_hq_staff(user),
             'commanded_squad_ids': sorted(commanded_squad_ids(user)),
+            'can_create_hq_events': can_create_hq_events(user),
+            'can_review_events': can_review_events(user),
         }
 
 

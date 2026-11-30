@@ -1,17 +1,36 @@
-import { Badge, Card, Group, SimpleGrid, Text, Title } from '@mantine/core'
+import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { api } from '../api'
 import { useAuth } from '../auth'
-
-const SECTIONS = [
-  { title: 'Отряды', text: 'Структура Штаба, составы отрядов и должности', to: '/squads' },
-  { title: 'Штаб', text: 'Руководство, руководители направлений и специалисты', to: '/hq' },
-  { title: 'Мероприятия', text: 'Календарь, запись, задачи и отметка присутствия', stage: 2 },
-  { title: 'Отчёты', text: 'Отчёты по мероприятиям, сводки и выгрузки', stage: 3 },
-  { title: 'Бойцовка', text: 'Значки, баллы, рейтинги и магазин наград', stage: 4 },
-]
+import { EventCard } from '../components/EventCard'
+import { formatDate } from '../format'
+import type { EventTask, Paginated, ShtabEvent } from '../types'
 
 export function HomePage() {
   const { user } = useAuth()
+
+  const myEvents = useQuery({
+    queryKey: ['events', 'mine', 'home'],
+    queryFn: () => api<Paginated<ShtabEvent>>('/events/?mine=1&scope=upcoming'),
+  })
+  const upcoming = useQuery({
+    queryKey: ['events', 'upcoming', 'home'],
+    queryFn: () => api<Paginated<ShtabEvent>>('/events/?scope=upcoming&status=published'),
+  })
+  const tasks = useQuery({
+    queryKey: ['my-tasks'],
+    queryFn: () => api<EventTask[]>('/events/tasks/mine/'),
+  })
+  const pending = useQuery({
+    queryKey: ['events', 'pending', 'home'],
+    queryFn: () => api<Paginated<ShtabEvent>>('/events/?pending=1'),
+    enabled: Boolean(user?.permissions.can_review_events),
+  })
+
+  const mine = myEvents.data?.results ?? []
+  const mineIds = new Set(mine.map((e) => e.id))
+  const others = (upcoming.data?.results ?? []).filter((e) => !mineIds.has(e.id)).slice(0, 6)
 
   return (
     <>
@@ -31,32 +50,70 @@ export function HomePage() {
           </Badge>
         ))}
       </Group>
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
-        {SECTIONS.map((s) => {
-          const content = (
-            <>
-              <Text fw={600}>{s.title}</Text>
-              <Text size="sm" c="dimmed">
-                {s.text}
-              </Text>
-              {s.stage && (
-                <Text size="xs" c="dimmed" mt="sm">
-                  Появится на этапе {s.stage}
+
+      {(pending.data?.count ?? 0) > 0 && (
+        <Card withBorder mb="lg" component={Link} to="/events?tab=pending" bg="var(--mantine-color-yellow-light)">
+          <Text fw={600}>Ждут согласования: {pending.data!.count}</Text>
+          <Text size="sm" c="dimmed">
+            Отряды предложили мероприятия — посмотрите и согласуйте.
+          </Text>
+        </Card>
+      )}
+
+      {(tasks.data?.length ?? 0) > 0 && (
+        <>
+          <Title order={4} mb="xs">
+            Мои задачи
+          </Title>
+          <Stack gap={6} mb="lg">
+            {tasks.data!.map((t) => (
+              <Card key={t.id} withBorder padding="sm" component={Link} to={`/events/${t.event}`}>
+                <Text size="sm" fw={500}>
+                  {t.title}
                 </Text>
-              )}
-            </>
-          )
-          return s.to ? (
-            <Card key={s.title} withBorder padding="lg" component={Link} to={s.to}>
-              {content}
-            </Card>
-          ) : (
-            <Card key={s.title} withBorder padding="lg" style={{ opacity: 0.6 }}>
-              {content}
-            </Card>
-          )
-        })}
-      </SimpleGrid>
+                <Text size="xs" c="dimmed">
+                  {t.event_title} · {t.status_display}
+                  {t.due_date ? ` · до ${formatDate(t.due_date)}` : ''}
+                </Text>
+              </Card>
+            ))}
+          </Stack>
+        </>
+      )}
+
+      <Title order={4} mb="xs">
+        Куда я записан
+      </Title>
+      {mine.length === 0 ? (
+        <Text c="dimmed" mb="lg">
+          Пока никуда.{' '}
+          <Anchor component={Link} to="/events">
+            Посмотреть мероприятия
+          </Anchor>
+        </Text>
+      ) : (
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} mb="lg">
+          {mine.map((e) => (
+            <EventCard key={e.id} event={e} />
+          ))}
+        </SimpleGrid>
+      )}
+
+      {others.length > 0 && (
+        <>
+          <Group justify="space-between" mb="xs">
+            <Title order={4}>Ближайшие мероприятия</Title>
+            <Anchor component={Link} to="/events" size="sm">
+              Все
+            </Anchor>
+          </Group>
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
+            {others.map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </SimpleGrid>
+        </>
+      )}
     </>
   )
 }
