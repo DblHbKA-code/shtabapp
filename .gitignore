@@ -1,0 +1,18 @@
+# Python / Django
+backend/.venv/
+__pycache__/
+*.pyc
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+.env
+!.env.example
+
+# Frontend (подробнее в frontend/.gitignore)
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+.claude/settings.local.json
