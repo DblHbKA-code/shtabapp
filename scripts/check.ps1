@@ -46,5 +46,5 @@ Invoke-Step 'frontend lint' (Join-Path $root 'frontend') {
     if ($warnings) { "предупреждения:`n" + ($warnings -join "`n") } else { 'без замечаний' }
 }
 
-if ($failed) { Write-Output "Итог: ошибок — $failed"; exit 1 }
+if ($failed) { Write-Output "Итог: ошибок - $failed"; exit 1 }
 Write-Output 'Итог: всё в порядке'

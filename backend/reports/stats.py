@@ -35,7 +35,7 @@ class Filters:
         squad = self._int(params.get('squad'), 'squad')
         if squad is not None and scope is not None and squad not in scope:
             raise PermissionDenied('Можно смотреть только свой отряд.')
-        # отряды, по которым считаем; None — все
+        # отряды, по которым считаем; None - все
         self.squads: set[int] | None = {squad} if squad is not None else scope
 
     @staticmethod

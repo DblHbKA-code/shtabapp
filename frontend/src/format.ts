@@ -18,14 +18,14 @@ export function formatDate(iso: string) {
   return date.format(new Date(iso))
 }
 
-/** «12 декабря, 18:00–21:00» или «12 декабря, 18:00 — 14 декабря, 12:00». */
+/** «12 декабря, 18:00-21:00» или «12 декабря, 18:00 - 14 декабря, 12:00». */
 export function formatRange(startIso: string, endIso: string) {
   const start = new Date(startIso)
   const end = new Date(endIso)
   if (start.toDateString() === end.toDateString()) {
-    return `${weekday.format(start)}, ${dateTime.format(start)}–${time.format(end)}`
+    return `${weekday.format(start)}, ${dateTime.format(start)}-${time.format(end)}`
   }
-  return `${dateTime.format(start)} — ${dateTime.format(end)}`
+  return `${dateTime.format(start)} - ${dateTime.format(end)}`
 }
 
 /** ISO → значение для datetime-local в часовом поясе браузера. */

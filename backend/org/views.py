@@ -5,7 +5,10 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import SearchFilter
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
+
+from config.uploads import validated_image
 
 from accounts.models import User
 from accounts.services import create_account, reset_password
@@ -48,9 +51,22 @@ class SquadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Crea
 
     def get_permissions(self):
         # Составом отряда управляет и командный состав, проверка внутри действий
-        if self.action == 'members':
+        if self.action in ('members', 'emblem'):
             return []
         return super().get_permissions()
+
+    @action(detail=True, methods=['post', 'delete'], parser_classes=[MultiPartParser])
+    def emblem(self, request, pk=None):
+        """Эмблема отряда (multipart, поле image): командный состав отряда или Штаб."""
+        squad = self.get_object()
+        if not can_manage_squad(request.user, squad):
+            raise PermissionDenied('Эмблему меняет командный состав отряда или Штаб.')
+        if request.method == 'DELETE':
+            squad.emblem.delete(save=True)
+        else:
+            squad.emblem = validated_image(request)
+            squad.save(update_fields=['emblem'])
+        return Response(self.get_serializer(self.get_queryset().get(pk=squad.pk)).data)
 
     @action(detail=True, methods=['get', 'post'])
     def members(self, request, pk=None):

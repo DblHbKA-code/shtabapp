@@ -1,5 +1,6 @@
 import {
-  ActionIcon, Alert, Anchor, Badge, Button, Group, Loader, Menu, Select, Stack, Table, Text, Title,
+  ActionIcon, Alert, Anchor, Avatar, Badge, Button, FileButton, Group, Loader, Menu, Select, Stack, Table, Text,
+  Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -7,7 +8,9 @@ import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { canManageSquad, useAuth } from '../auth'
 import { AddMemberModal } from '../components/AddMemberModal'
+import { AdjustPointsModal } from '../components/AdjustPointsModal'
 import { CredentialsModal } from '../components/CredentialsModal'
+import { SemestersSection } from '../components/SemestersSection'
 import { SquadFormModal } from '../components/SquadFormModal'
 import { POSITIONS, type Credentials, type Member, type Position, type Squad } from '../types'
 
@@ -21,6 +24,7 @@ export function SquadPage() {
   const [editing, setEditing] = useState(false)
   const [credentials, setCredentials] = useState<Credentials[] | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [adjusting, setAdjusting] = useState(false)
 
   const isLeadership = Boolean(user?.permissions.is_hq_leadership)
   const manager = canManageSquad(user, squadId)
@@ -65,6 +69,19 @@ export function SquadPage() {
     onError,
   })
 
+  const uploadEmblem = useMutation({
+    mutationFn: (file: File) => {
+      const body = new FormData()
+      body.append('image', file)
+      return api(`/org/squads/${squadId}/emblem/`, { method: 'POST', body })
+    },
+    onSuccess: () => {
+      refresh()
+      queryClient.invalidateQueries({ queryKey: ['profile'] })
+    },
+    onError,
+  })
+
   if (squadQuery.isPending) return <Loader />
   if (squadQuery.error) return <Alert color="red">Отряд не найден</Alert>
   const squad = squadQuery.data
@@ -81,20 +98,39 @@ export function SquadPage() {
         ← Все отряды
       </Anchor>
       <Group justify="space-between" mt="xs" mb="md" align="flex-start">
-        <div>
-          <Group gap="xs">
-            <Title order={2}>{squad.name}</Title>
-            {!squad.is_active && <Badge color="gray">расформирован</Badge>}
-          </Group>
-          <Text c="dimmed">
-            {squad.direction_display}
-            {squad.founded_year ? ` · с ${squad.founded_year} года` : ''}
-          </Text>
-          {squad.description && <Text mt="xs">{squad.description}</Text>}
-        </div>
+        <Group align="flex-start" wrap="nowrap">
+          <Avatar src={squad.emblem} size={64} radius="xl" color="red">
+            {squad.name.slice(0, 2)}
+          </Avatar>
+          <div>
+            <Group gap="xs">
+              <Title order={2}>{squad.name}</Title>
+              {!squad.is_active && <Badge color="gray">расформирован</Badge>}
+            </Group>
+            <Text c="dimmed">
+              {squad.direction_display}
+              {squad.founded_year ? ` · с ${squad.founded_year} года` : ''}
+            </Text>
+            {squad.description && <Text mt="xs">{squad.description}</Text>}
+          </div>
+        </Group>
         {(manager || isLeadership) && (
           <Group gap="xs">
             {manager && <Button onClick={() => setAdding(true)}>Добавить бойца</Button>}
+            {manager && (
+              <FileButton onChange={(f) => f && uploadEmblem.mutate(f)} accept="image/png,image/jpeg,image/webp">
+                {(props) => (
+                  <Button variant="light" loading={uploadEmblem.isPending} {...props}>
+                    {squad.emblem ? 'Сменить эмблему' : 'Загрузить эмблему'}
+                  </Button>
+                )}
+              </FileButton>
+            )}
+            {isLeadership && (
+              <Button variant="light" onClick={() => setAdjusting(true)}>
+                Баллы отряду
+              </Button>
+            )}
             {isLeadership && (
               <Button variant="default" onClick={() => setEditing(true)}>
                 Редактировать
@@ -136,7 +172,9 @@ export function SquadPage() {
                   <Table.Tr key={m.id}>
                     <Table.Td>
                       <Stack gap={0}>
-                        <Text size="sm">{m.full_name}</Text>
+                        <Anchor component={Link} to={`/fighters/${m.user_id}`} size="sm">
+                          {m.full_name}
+                        </Anchor>
                         {manager && m.must_change_password && (
                           <Text size="xs" c="dimmed">
                             ещё не входил
@@ -160,7 +198,7 @@ export function SquadPage() {
                         <Text size="sm">{m.position_display}</Text>
                       )}
                     </Table.Td>
-                    {manager && <Table.Td>{m.study_group || '—'}</Table.Td>}
+                    {manager && <Table.Td>{m.study_group || '-'}</Table.Td>}
                     {manager && (
                       <Table.Td>
                         <Text size="sm" ff="monospace">
@@ -168,7 +206,7 @@ export function SquadPage() {
                         </Text>
                       </Table.Td>
                     )}
-                    {manager && <Table.Td>{m.phone || '—'}</Table.Td>}
+                    {manager && <Table.Td>{m.phone || '-'}</Table.Td>}
                     {manager && (
                       <Table.Td>
                         {editable && (
@@ -208,7 +246,17 @@ export function SquadPage() {
         canAppointCommand={isLeadership}
         onCreated={(c) => setCredentials([c])}
       />
+      <SemestersSection squadId={squadId} members={members} canManage={manager} />
+
       <SquadFormModal squad={squad} opened={editing} onClose={() => setEditing(false)} />
+      {isLeadership && (
+        <AdjustPointsModal
+          target={{ squad: squad.id, name: `отряд «${squad.name}»` }}
+          opened={adjusting}
+          onClose={() => setAdjusting(false)}
+          onDone={() => queryClient.invalidateQueries({ queryKey: ['rating'] })}
+        />
+      )}
       <CredentialsModal items={credentials} onClose={() => setCredentials(null)} />
     </>
   )

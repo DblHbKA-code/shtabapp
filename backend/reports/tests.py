@@ -45,7 +45,7 @@ class ReportTestBase(TestCase):
         return client
 
     def held_event(self, *, squad=None, days_ago=1, sphere=None, attended=(), **kw):
-        """Проведённое мероприятие; attended — бойцы с отметкой присутствия."""
+        """Проведённое мероприятие; attended - бойцы с отметкой присутствия."""
         start = timezone.now() - timedelta(days=days_ago, hours=3)
         event = Event.objects.create(
             title=kw.pop('title', 'Событие'), sphere=sphere or self.sport, location='КубГАУ',

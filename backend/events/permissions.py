@@ -57,12 +57,12 @@ def can_manage_tasks(user, event: Event) -> bool:
 
 def participants_locked(event: Event) -> bool:
     """После принятия отчёта список участников и отметки окончательные."""
-    report = getattr(event, 'report', None)  # нет отчёта — getattr вернёт None
+    report = getattr(event, 'report', None)  # нет отчёта - getattr вернёт None
     return report is not None and report.status == 'accepted'
 
 
 def can_mark_attendance(user, event: Event, squad_id: int | None) -> bool:
-    """Отметить присутствие участника из отряда squad_id (None — участник без отряда)."""
+    """Отметить присутствие участника из отряда squad_id (None - участник без отряда)."""
     if event.status != Event.Status.PUBLISHED or not event.has_started or participants_locked(event):
         return False
     if is_hq_leadership(user):

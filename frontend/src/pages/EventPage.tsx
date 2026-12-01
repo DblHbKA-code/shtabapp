@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { EventBadgeSection } from '../components/EventBadgeSection'
 import { ParticipantsSection } from '../components/ParticipantsSection'
 import { ReportSection } from '../components/ReportSection'
 import { TasksSection } from '../components/TasksSection'
@@ -180,6 +181,8 @@ export function EventPage() {
           </Text>
         )}
       </Paper>
+
+      {event.status !== 'cancelled' && <EventBadgeSection event={event} />}
 
       {event.status === 'published' && (
         <Group mb="md">

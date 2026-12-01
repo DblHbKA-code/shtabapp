@@ -49,7 +49,7 @@ Vite проксирует `/api`, `/admin` и `/media` на Django, поэтом
 иначе `seed_dev` сгенерирует случайные пароли и напечатает их в консоль.
 Повторный `seed_dev` сбрасывает этим пользователям пароли. На продакшене команда не запускается (`DEBUG=False`).
 
-Демо-данные для ручной проверки: `admin` становится командиром Штаба, `boec` — командиром «Викинга», добавляются два бойца и три мероприятия (идущее, предстоящее и ожидающее согласования). Повторный запуск ничего не дублирует.
+Демо-данные для ручной проверки: `admin` становится командиром Штаба, `boec` - командиром «Викинга», добавляются два бойца и три мероприятия (идущее, предстоящее и ожидающее согласования). Повторный запуск ничего не дублирует.
 
 ```powershell
 backend\.venv\Scripts\python backend\manage.py seed_dev --demo
@@ -107,9 +107,9 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 | GET, PATCH, DELETE | `/api/events/{id}/` | карточка с правами текущего пользователя; удалить можно только черновик |
 | POST | `/api/events/{id}/submit/` | черновик → опубликовано (Штаб) или на согласование (отряд) |
 | POST | `/api/events/{id}/approve/`, `reject/` (`comment`), `cancel/` | согласование и отмена |
-| GET, POST | `/api/events/{id}/participants/` | участники; `{}` — записаться самому, `{user_ids}` — заявить бойцов своего отряда |
+| GET, POST | `/api/events/{id}/participants/` | участники; `{}` - записаться самому, `{user_ids}` - заявить бойцов своего отряда |
 | DELETE | `/api/events/{id}/participants/{pid}/` | отписаться или убрать участника |
-| POST | `/api/events/{id}/attendance/` | `{items: [{id, attended, role}]}` — отметка присутствия после начала |
+| POST | `/api/events/{id}/attendance/` | `{items: [{id, attended, role}]}` - отметка присутствия после начала |
 | GET, POST | `/api/events/{id}/tasks/` | задачи подготовки |
 | PATCH, DELETE | `/api/events/tasks/{id}/` | ответственный может менять только статус |
 | GET | `/api/events/tasks/mine/` | мои незакрытые задачи |
@@ -118,22 +118,42 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 ### Отчётность (этап 3)
 
 Общие фильтры: `from`, `to` (ГГГГ-ММ-ДД), `squad`, `sphere`, `events` (id через запятую).
-Штаб видит все отряды, командный состав — только свой.
+Штаб видит все отряды, командный состав - только свой.
 
 | Метод | Путь | Что делает |
 |---|---|---|
 | GET | `/api/reports/?state=missing\|draft\|submitted\|returned\|accepted\|overdue` | проведённые мероприятия и состояние их отчётов |
-| GET, PATCH | `/api/reports/{event_id}/` | отчёт: `description`, `links`, `external_participants`; участники — из отметок |
+| GET, PATCH | `/api/reports/{event_id}/` | отчёт: `description`, `links`, `external_participants`; участники - из отметок |
 | POST | `/api/reports/{event_id}/submit/`, `accept/`, `return/` (`comment`) | сдать, принять, вернуть на доработку |
 | GET | `/api/reports/{event_id}/export/?fields=` | Excel по мероприятию: таблица участников |
 | GET | `/api/reports/export/?...&fields=` | сводный Excel: листы «Участники», «Мероприятия», «По сферам» |
 | GET | `/api/reports/dashboard/?...` | показатели для дашборда |
 
-`fields` — столбцы таблицы участников через запятую: `num`, `event_date`, `event` (только в сводной), `full_name`,
+`fields` - столбцы таблицы участников через запятую: `num`, `event_date`, `event` (только в сводной), `full_name`,
 `study_group`, `squad`, `role`, `faculty`, `course`, `phone`. По умолчанию: `num,full_name,study_group`
 (в сводной ещё `event_date,event`). Порядок столбцов фиксированный.
 
-Срок сдачи — 3 дня после окончания мероприятия. Принятый отчёт закрывает отметку присутствия.
+Срок сдачи - 3 дня после окончания мероприятия. Принятый отчёт закрывает отметку присутствия.
+
+### Геймификация (этап 4)
+
+| Метод | Путь | Что делает |
+|---|---|---|
+| GET | `/api/game/profile/{user_id\|me}/` | бойцовка: отряд, должность, баллы (сезон, всё время, баланс - себе и руководству), уровень, место, значки, достижения |
+| GET | `/api/game/rating/fighters/?period=season\|all&squad=` | рейтинг бойцов (с кандидатами), равные баллы - общее место |
+| GET | `/api/game/rating/squads/?period=` | рейтинг отрядов: баллы бойцов в составе отряда + начисления, на бойца |
+| POST | `/api/game/adjustments/` | `{user\|squad, amount, comment}` - ручное начисление (руководство) |
+| GET | `/api/game/looks/` | персонализация: баланс, каталог, надетое, места и раскладка значков |
+| POST | `/api/game/looks/{id}/buy/`, `/equip/` | купить (сразу надевается) или надеть элемент |
+| POST | `/api/game/looks/unequip/{kind}/` | снять элемент вида kind |
+| POST | `/api/game/looks/badges/` | `{event_ids}` - какие значки мероприятий носить на куртке |
+| GET, POST | `/api/game/semesters/?squad=` | целина отряда (командный состав, Штаб) |
+| PATCH, DELETE | `/api/game/semesters/{id}/` | изменить семестр, `participants` - кто отработал |
+| POST, DELETE | `/api/game/ex-patches/[id/]` | присвоить или снять экс-нашивку (руководство Штаба) |
+| POST, DELETE | `/api/events/{id}/badge/` | значок мероприятия (multipart `image`, до 2 МБ) |
+| POST, DELETE | `/api/org/squads/{id}/emblem/` | эмблема отряда |
+
+Уровни, достижения, каталог персонализации и картинки шевронов (РСО, регион, Штаб) настраиваются в админке (раздел «Геймификация»). Бойцовка рисуется по «Положению о символике и атрибутике РСО».
 
 ## Переменные окружения (продакшен)
 

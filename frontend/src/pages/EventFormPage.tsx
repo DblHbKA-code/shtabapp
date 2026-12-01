@@ -1,6 +1,6 @@
 import {
   Alert, Anchor, Button, Checkbox, Group, Loader, NumberInput, Paper, Select, SimpleGrid, Stack,
-  Textarea, TextInput, Title,
+  Text, Textarea, TextInput, Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -54,6 +54,11 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
   const [capacity, setCapacity] = useState<number | string>(event?.capacity ?? '')
   const [mode, setMode] = useState<RegistrationMode>(event?.registration_mode ?? 'both')
   const [openToAll, setOpenToAll] = useState(event?.open_to_all_squads ?? true)
+  const [points, setPoints] = useState({
+    points_participant: event?.points_participant ?? 10,
+    points_organizer: event?.points_organizer ?? 20,
+    points_winner: event?.points_winner ?? 30,
+  })
 
   const spheres = useQuery({
     queryKey: ['spheres'],
@@ -75,6 +80,8 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
   const effectiveOrganizer = organizer ?? organizerOptions[0]?.value ?? null
   const isSquadEvent = effectiveOrganizer !== null && effectiveOrganizer !== 'hq'
   const needsReview = isSquadEvent && !perms?.can_review_events
+  // стоимость отрядного мероприятия меняет только Штаб
+  const pointsEditable = !needsReview
 
   const save = useMutation({
     mutationFn: async (submit: boolean) => {
@@ -88,6 +95,7 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
         organizer_squad: isSquadEvent ? Number(effectiveOrganizer) : null,
         capacity: capacity === '' ? null : Number(capacity),
         registration_mode: mode,
+        ...(pointsEditable ? points : {}),
         open_to_all_squads: openToAll,
       }
       let saved = await api<ShtabEvent>(event ? `/events/${event.id}/` : '/events/', {
@@ -211,6 +219,31 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
                 error={errors.capacity}
               />
             </SimpleGrid>
+            <SimpleGrid cols={3}>
+              {(
+                [
+                  ['points_participant', 'Баллы участнику'],
+                  ['points_organizer', 'Организатору'],
+                  ['points_winner', 'Победителю'],
+                ] as const
+              ).map(([key, label]) => (
+                <NumberInput
+                  key={key}
+                  label={label}
+                  min={0}
+                  max={500}
+                  value={points[key]}
+                  disabled={!pointsEditable}
+                  onChange={(v) => setPoints((p) => ({ ...p, [key]: Number(v) || 0 }))}
+                  error={errors[key]}
+                />
+              ))}
+            </SimpleGrid>
+            {!pointsEditable && (
+              <Text size="xs" c="dimmed" mt={-8}>
+                Баллы за отрядное мероприятие задаёт Штаб.
+              </Text>
+            )}
             {isSquadEvent && (
               <Checkbox
                 label="Открыто для бойцов всех отрядов"

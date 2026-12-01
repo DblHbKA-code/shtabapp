@@ -5,7 +5,10 @@ from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
+
+from config.uploads import validated_image
 
 from org.models import Membership
 from org.permissions import commanded_squad_ids, is_hq_staff
@@ -164,6 +167,19 @@ class EventViewSet(viewsets.ModelViewSet):
             raise PermissionDenied('Нет прав.')
         event.status = Event.Status.CANCELLED
         event.save(update_fields=['status', 'updated_at'])
+        return Response(self._fresh(event))
+
+    @action(detail=True, methods=['post', 'delete'], parser_classes=[MultiPartParser])
+    def badge(self, request, pk=None):
+        """Загрузить (multipart, поле image) или убрать значок мероприятия."""
+        event = self.get_object()
+        if not perms.can_edit_event(request.user, event):
+            raise PermissionDenied('Значок загружает организатор.')
+        if request.method == 'DELETE':
+            event.badge.delete(save=True)
+        else:
+            event.badge = validated_image(request)
+            event.save(update_fields=['badge', 'updated_at'])
         return Response(self._fresh(event))
 
     # --- участники ---

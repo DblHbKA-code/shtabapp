@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='squad',
             name='direction',
-            field=models.CharField(choices=[('ssho', 'ССхО — сельскохозяйственный'), ('sso', 'ССО — строительный'), ('spo', 'СПО — педагогический'), ('sservo', 'ССервО — сервисный'), ('sputo', 'СПутО — путинный'), ('seo', 'СЭО — энергетический'), ('sop', 'СОП — проводников'), ('smo', 'СМО — медицинский'), ('other', 'Другое')], max_length=16, verbose_name='направление'),
+            field=models.CharField(choices=[('ssho', 'ССхО - сельскохозяйственный'), ('sso', 'ССО - строительный'), ('spo', 'СПО - педагогический'), ('sservo', 'ССервО - сервисный'), ('sputo', 'СПутО - путинный'), ('seo', 'СЭО - энергетический'), ('sop', 'СОП - проводников'), ('smo', 'СМО - медицинский'), ('other', 'Другое')], max_length=16, verbose_name='направление'),
         ),
     ]

@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
                 ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='создано')),
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='изменено')),
                 ('created_by', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='created_events', to=settings.AUTH_USER_MODEL, verbose_name='создал')),
-                ('organizer_squad', models.ForeignKey(blank=True, help_text='Пусто — мероприятие Штаба.', null=True, on_delete=django.db.models.deletion.PROTECT, related_name='organized_events', to='org.squad', verbose_name='отряд-организатор')),
+                ('organizer_squad', models.ForeignKey(blank=True, help_text='Пусто - мероприятие Штаба.', null=True, on_delete=django.db.models.deletion.PROTECT, related_name='organized_events', to='org.squad', verbose_name='отряд-организатор')),
                 ('reviewed_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='reviewed_events', to=settings.AUTH_USER_MODEL, verbose_name='согласовал')),
                 ('sphere', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='events.sphere', verbose_name='сфера')),
             ],

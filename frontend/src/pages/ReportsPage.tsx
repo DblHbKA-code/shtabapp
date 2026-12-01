@@ -312,7 +312,7 @@ function DashboardView({ qs }: { qs: string }) {
           </Table>
         </Table.ScrollContainer>
         <Text size="xs" c="dimmed" mt={4}>
-          Активные — бойцы, побывавшие хотя бы на одном мероприятии за период.
+          Активные - бойцы, побывавшие хотя бы на одном мероприятии за период.
         </Text>
       </div>
     </Stack>
@@ -321,7 +321,7 @@ function DashboardView({ qs }: { qs: string }) {
 
 function ReportsList({ qs, state, onState }: { qs: string; state: string; onState: (v: string) => void }) {
   const [selected, setSelected] = useState<number[]>([])
-  // адрес выгрузки; null — окно выбора столбцов закрыто
+  // адрес выгрузки; null - окно выбора столбцов закрыто
   const [exportPath, setExportPath] = useState<string | null>(null)
   const query = useQuery({
     queryKey: ['reports', 'list', qs, state],

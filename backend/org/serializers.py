@@ -86,9 +86,18 @@ class HQPositionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = HQPosition
-        fields = ('id', 'user', 'user_full_name', 'role', 'role_display', 'direction',
+        fields = ('id', 'user', 'user_full_name', 'role', 'role_display', 'direction', 'rso_direction',
                   'started_at', 'is_active')
         read_only_fields = ('started_at', 'is_active')
+
+    def validate(self, attrs):
+        role = attrs.get('role', getattr(self.instance, 'role', None))
+        rso = attrs.get('rso_direction', getattr(self.instance, 'rso_direction', ''))
+        if role == HQPosition.Role.DIRECTION_HEAD and not rso:
+            raise serializers.ValidationError({'rso_direction': 'Укажите направление: ССхО или СЭО.'})
+        if role != HQPosition.Role.DIRECTION_HEAD:
+            attrs['rso_direction'] = ''
+        return attrs
 
 
 class UserBriefSerializer(serializers.ModelSerializer):

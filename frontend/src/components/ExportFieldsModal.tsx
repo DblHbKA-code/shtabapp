@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { apiDownload, ApiError } from '../api'
 
-/** Столбцы таблицы участников в Excel — в том же порядке, что на бэкенде. */
+/** Столбцы таблицы участников в Excel - в том же порядке, что на бэкенде. */
 const FIELDS = [
   { value: 'num', label: '№' },
   { value: 'event_date', label: 'Дата мероприятия', summaryOnly: true },
@@ -30,14 +30,14 @@ function loadFields(kind: Kind): string[] {
     const saved = JSON.parse(localStorage.getItem(storageKey(kind)) ?? 'null')
     if (Array.isArray(saved) && saved.length) return saved
   } catch {
-    // нет доступа к localStorage или испорченное значение — берём по умолчанию
+    // нет доступа к localStorage или испорченное значение - берём по умолчанию
   }
   return DEFAULTS[kind]
 }
 
 /**
  * Выгрузка в Excel с выбором столбцов таблицы участников.
- * path — адрес выгрузки с уже заданными фильтрами; fields добавляется сам.
+ * path - адрес выгрузки с уже заданными фильтрами; fields добавляется сам.
  */
 export function ExportFieldsModal({
   kind,
@@ -61,7 +61,7 @@ export function ExportFieldsModal({
       try {
         localStorage.setItem(storageKey(kind), JSON.stringify(ordered))
       } catch {
-        // не запомнили выбор — не страшно
+        // не запомнили выбор - не страшно
       }
       const sep = path!.includes('?') ? '&' : '?'
       return apiDownload(`${path}${sep}fields=${ordered.join(',')}`, filename)

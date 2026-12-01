@@ -8,14 +8,14 @@ export interface Paginated<T> {
 export type Direction = 'ssho' | 'sso' | 'spo' | 'sservo' | 'sputo' | 'seo' | 'sop' | 'smo' | 'other'
 
 export const DIRECTIONS: { value: Direction; label: string }[] = [
-  { value: 'ssho', label: 'ССхО — сельскохозяйственный' },
-  { value: 'sso', label: 'ССО — строительный' },
-  { value: 'spo', label: 'СПО — педагогический' },
-  { value: 'sservo', label: 'ССервО — сервисный' },
-  { value: 'sputo', label: 'СПутО — путинный' },
-  { value: 'seo', label: 'СЭО — энергетический' },
-  { value: 'sop', label: 'СОП — проводников' },
-  { value: 'smo', label: 'СМО — медицинский' },
+  { value: 'ssho', label: 'ССхО - сельскохозяйственный' },
+  { value: 'sso', label: 'ССО - строительный' },
+  { value: 'spo', label: 'СПО - педагогический' },
+  { value: 'sservo', label: 'ССервО - сервисный' },
+  { value: 'sputo', label: 'СПутО - путинный' },
+  { value: 'seo', label: 'СЭО - энергетический' },
+  { value: 'sop', label: 'СОП - проводников' },
+  { value: 'smo', label: 'СМО - медицинский' },
   { value: 'other', label: 'Другое' },
 ]
 
@@ -77,6 +77,7 @@ export interface HQPosition {
   role: HQRole
   role_display: string
   direction: string
+  rso_direction: '' | 'ssho' | 'seo'
   started_at: string
 }
 
@@ -147,6 +148,150 @@ export interface ShtabEvent {
   my_participation: { id: number; role: ParticipationRole; attended: boolean } | null
   permissions: EventPermissions | null
   report: ReportSummary | null
+  points_participant: number
+  points_organizer: number
+  points_winner: number
+  badge: string | null
+}
+
+// --- Геймификация ---
+
+export interface EarnedBadge {
+  event_id: number
+  title: string
+  starts_at: string
+  sphere_name: string
+  image: string | null
+  role: ParticipationRole
+  role_display: string
+}
+
+export interface Look {
+  jacket_color: string
+  wear: 'new' | 'worn' | 'rolled' | string
+  nick_color: string | null
+  prefix: string | null
+  suffix: string | null
+  title: string | null
+  background: string
+  frame: string
+}
+
+export type NickStyle = Pick<Look, 'prefix' | 'suffix' | 'nick_color' | 'title'>
+
+export interface Chevron {
+  title: string
+  image: string | null
+}
+
+export interface Profile {
+  user: { id: number; full_name: string; first_name: string; last_name: string; study_group: string }
+  squad: {
+    id: number
+    name: string
+    direction: Direction
+    direction_display: string
+    emblem: string | null
+    founded_year: number | null
+  } | null
+  position: { value: Position; display: string } | null
+  joined_year: number | null
+  hq_positions: { role: HQRole; role_display: string; direction: string }[]
+  season: string
+  points: { season: number; all_time: number; balance: number | null }
+  rank: { place: number; of: number } | null
+  level: { name: string; min_points: number; next_name: string | null; next_min_points: number | null }
+  look: Look
+  insignia: {
+    position_patches: { level: 'squad' | 'hq'; role: string; direction: Direction | null; label: string }[]
+    ex_patches: ExPatch[]
+    bricks: number[]
+    semester_patches: { id: number; squad_name: string; year: number; location: string; employer: string; project: string }[]
+    chevrons: Partial<Record<'rso' | 'region' | 'hq', Chevron>>
+  }
+  badges: EarnedBadge[]
+  worn_badge_ids: number[]
+  ex_candidates: { kind: string; level: string; where: string; year_from: number; year_to: number }[] | null
+  achievements: {
+    id: number
+    title: string
+    description: string
+    icon: string
+    achieved: boolean
+    progress: number
+    threshold: number
+    bonus_points: number
+  }[]
+  adjustments: { amount: number; comment: string; created_at: string }[] | null
+  can_adjust: boolean
+}
+
+export interface ExPatch {
+  id: number
+  user: number
+  kind: string
+  kind_display: string
+  level: string
+  level_display: string
+  year_from: number
+  year_to: number
+}
+
+export interface FighterRow {
+  rank: number
+  user_id: number
+  full_name: string
+  squad_id: number
+  squad_name: string
+  position_display: string
+  points: number
+  attended: number
+  nick: NickStyle
+}
+
+export interface CosmeticItem {
+  id: number
+  kind: string
+  kind_display: string
+  name: string
+  value: string
+  price: number
+  min_level_points: number
+  admin_only: boolean
+  owned: boolean
+  equipped: boolean
+  available: boolean
+}
+
+export interface PersonalizationState {
+  balance: number
+  catalog: CosmeticItem[]
+  look: Look
+  badge_slots: number
+  worn_badge_ids: number[]
+}
+
+export interface LaborSemester {
+  id: number
+  squad: number
+  squad_name: string
+  year: number
+  location: string
+  employer: string
+  project: string
+  participants: number[]
+  participant_names: Record<string, string>
+}
+
+export interface SquadRow {
+  rank: number
+  squad_id: number
+  name: string
+  direction_display: string
+  emblem: string | null
+  points: number
+  members: number
+  per_member: number
 }
 
 // --- Отчётность ---

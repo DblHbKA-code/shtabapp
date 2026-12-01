@@ -44,7 +44,7 @@ class Event(models.Model):
     organizer_squad = models.ForeignKey(
         'org.Squad', on_delete=models.PROTECT, null=True, blank=True,
         related_name='organized_events', verbose_name='отряд-организатор',
-        help_text='Пусто — мероприятие Штаба.',
+        help_text='Пусто - мероприятие Штаба.',
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
@@ -68,8 +68,16 @@ class Event(models.Model):
         help_text='Для отрядных мероприятий: если выключено, записаться могут только бойцы отряда-организатора.',
     )
 
+    # геймификация: стоимость по ролям и значок (без картинки рисуется автозначок)
+    points_participant = models.PositiveSmallIntegerField('баллы участнику', default=10)
+    points_organizer = models.PositiveSmallIntegerField('баллы организатору', default=20)
+    points_winner = models.PositiveSmallIntegerField('баллы победителю', default=30)
+    badge = models.ImageField('значок', upload_to='badges/', null=True, blank=True)
+
     created_at = models.DateTimeField('создано', auto_now_add=True)
     updated_at = models.DateTimeField('изменено', auto_now=True)
+
+    DEFAULT_POINTS = {'points_participant': 10, 'points_organizer': 20, 'points_winner': 30}
 
     class Meta:
         verbose_name = 'мероприятие'
@@ -138,7 +146,7 @@ class Participation(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f'{self.user} — {self.event}'
+        return f'{self.user} - {self.event}'
 
 
 class EventTask(models.Model):

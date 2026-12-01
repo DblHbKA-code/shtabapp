@@ -5,7 +5,7 @@ DEV_ADMIN_PASSWORD и DEV_BOEC_PASSWORD (например, в backend/.env);
 если переменная не задана, пароль генерируется и печатается в консоль.
 
 С флагом --demo дополнительно создаются (повторный запуск ничего не дублирует):
-- admin — командир Штаба, boec — командир отряда «Викинг» (без обязательной смены пароля);
+- admin - командир Штаба, boec - командир отряда «Викинг» (без обязательной смены пароля);
 - два бойца «Викинга» без пароля для входа (только для списков);
 - мероприятия: идущее сейчас с записанными бойцами, предстоящее Штаба,
   отрядное на согласовании.
@@ -123,5 +123,13 @@ class Command(BaseCommand):
         event('Отрядный квиз', 'Досуговое', now + timedelta(days=12), 2, location='Ауд. 101',
               organizer_squad=viking, created_by=boec, status=Event.Status.PENDING)
 
-        self.stdout.write('демо-данные: admin — командир Штаба, boec — командир «Викинга», '
-                          '2 бойца, 3 мероприятия')
+        from gamification.models import LaborSemester
+        semester, _ = LaborSemester.objects.get_or_create(
+            squad=viking, year=now.year if now.month >= 9 else now.year - 1,
+            defaults={'location': 'Краснодарский край, ст. Динская', 'employer': 'АО «Кубань-Агро»',
+                      'created_by': admin},
+        )
+        semester.participants.add(boec, *fighters)
+
+        self.stdout.write('демо-данные: admin - командир Штаба, boec - командир «Викинга», '
+                          '2 бойца, 3 мероприятия, целина «Викинга»')

@@ -19,7 +19,7 @@ def active_squad_id(user) -> int | None:
 
 
 def self_registration_error(user, event: Event) -> str | None:
-    """Почему пользователь не может записаться сам (None — может)."""
+    """Почему пользователь не может записаться сам (None - может)."""
     if event.status != Event.Status.PUBLISHED:
         return 'Мероприятие не опубликовано.'
     if event.registration_mode == Event.RegistrationMode.COMMAND:
@@ -57,8 +57,9 @@ class EventSerializer(serializers.ModelSerializer):
             'registration_mode', 'registration_mode_display', 'open_to_all_squads',
             'participants_count', 'attended_count', 'has_started', 'has_ended',
             'my_participation', 'permissions', 'report',
+            'points_participant', 'points_organizer', 'points_winner', 'badge',
         )
-        read_only_fields = ('status', 'review_comment')
+        read_only_fields = ('status', 'review_comment', 'badge')
 
     def get_organizer_name(self, event):
         return event.organizer_squad.name if event.organizer_squad_id else 'Штаб'
@@ -67,7 +68,7 @@ class EventSerializer(serializers.ModelSerializer):
         return self.context['request'].user
 
     def get_report(self, event):
-        """Краткое состояние отчёта; null — до окончания мероприятия или если оно не опубликовано."""
+        """Краткое состояние отчёта; null - до окончания мероприятия или если оно не опубликовано."""
         from reports.serializers import report_summary  # отчёты зависят от мероприятий, не наоборот
 
         return report_summary(event)
@@ -121,6 +122,15 @@ class EventSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {'organizer_squad': 'Создавать мероприятия может только командный состав этого отряда.'}
                 )
+        # Стоимость отрядного мероприятия меняет только Штаб, чтобы отряды не накручивали баллы
+        squad = attrs.get('organizer_squad', getattr(self.instance, 'organizer_squad', None))
+        if squad is not None and not perms.can_review_events(user):
+            for name, default in Event.DEFAULT_POINTS.items():
+                current = getattr(self.instance, name, default) if self.instance else default
+                if name in attrs and attrs[name] != current:
+                    raise serializers.ValidationError(
+                        {name: 'Баллы за отрядное мероприятие задаёт Штаб.'}
+                    )
         sphere = attrs.get('sphere')
         if sphere is not None and not sphere.is_active and (
             self.instance is None or self.instance.sphere_id != sphere.id
@@ -142,7 +152,7 @@ class ParticipationSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.Serializer):
-    """Пусто — записаться самому; user_ids — заявить бойцов отряда."""
+    """Пусто - записаться самому; user_ids - заявить бойцов отряда."""
 
     user_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
 

@@ -52,7 +52,7 @@ export function SquadsPage() {
             <Text size="sm" mt="sm">
               Бойцов: {s.members_count}
             </Text>
-            <Text size="sm">Командир: {s.commander ?? '—'}</Text>
+            <Text size="sm">Командир: {s.commander ?? '-'}</Text>
           </Card>
         ))}
       </SimpleGrid>

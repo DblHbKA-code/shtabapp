@@ -220,7 +220,7 @@ function ReportView({ report }: { report: ReportDetail }) {
                 <Table.Tr key={p.id}>
                   <Table.Td>{i + 1}</Table.Td>
                   <Table.Td>{p.full_name}</Table.Td>
-                  <Table.Td>{p.squad_name ?? '—'}</Table.Td>
+                  <Table.Td>{p.squad_name ?? '-'}</Table.Td>
                   <Table.Td>{p.role_display}</Table.Td>
                 </Table.Tr>
               ))}

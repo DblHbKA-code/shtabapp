@@ -18,6 +18,7 @@ function AddPositionModal({ opened, onClose }: { opened: boolean; onClose: () =>
   const [userId, setUserId] = useState<string | null>(null)
   const [role, setRole] = useState<HQRole>('specialist')
   const [direction, setDirection] = useState('')
+  const [rsoDirection, setRsoDirection] = useState<string | null>('ssho')
 
   const users = useQuery({
     queryKey: ['users', debounced],
@@ -27,7 +28,15 @@ function AddPositionModal({ opened, onClose }: { opened: boolean; onClose: () =>
 
   const mutation = useMutation({
     mutationFn: () =>
-      api('/org/hq-positions/', { method: 'POST', body: { user: Number(userId), role, direction } }),
+      api('/org/hq-positions/', {
+        method: 'POST',
+        body: {
+          user: Number(userId),
+          role,
+          direction,
+          rso_direction: role === 'direction_head' ? rsoDirection : '',
+        },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hq-positions'] })
       setUserId(null)
@@ -71,6 +80,19 @@ function AddPositionModal({ opened, onClose }: { opened: boolean; onClose: () =>
             onChange={(v) => v && setRole(v as HQRole)}
             allowDeselect={false}
           />
+          {role === 'direction_head' && (
+            <Select
+              label="Направление РСО"
+              description="Определяет лычку на бойцовке"
+              data={[
+                { value: 'ssho', label: 'ССхО - сельскохозяйственное' },
+                { value: 'seo', label: 'СЭО - энергетическое' },
+              ]}
+              value={rsoDirection}
+              onChange={setRsoDirection}
+              allowDeselect={false}
+            />
+          )}
           {(role === 'direction_head' || role === 'specialist') && (
             <TextInput
               label="Направление работы"
@@ -205,7 +227,11 @@ export function HQPage() {
                 <Table.Tr key={p.id}>
                   <Table.Td>{p.role_display}</Table.Td>
                   <Table.Td>{p.user_full_name}</Table.Td>
-                  <Table.Td>{p.direction || '—'}</Table.Td>
+                  <Table.Td>
+                    {[p.rso_direction === 'ssho' ? 'ССхО' : p.rso_direction === 'seo' ? 'СЭО' : '', p.direction]
+                      .filter(Boolean)
+                      .join(' · ') || '-'}
+                  </Table.Td>
                   {isLeadership && (
                     <Table.Td>
                       <ActionIcon

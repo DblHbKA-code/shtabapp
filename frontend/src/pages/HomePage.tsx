@@ -67,7 +67,7 @@ export function HomePage() {
         <Card withBorder mb="lg" component={Link} to="/events?tab=pending" bg="var(--mantine-color-yellow-light)">
           <Text fw={600}>Ждут согласования: {pending.data!.count}</Text>
           <Text size="sm" c="dimmed">
-            Отряды предложили мероприятия — посмотрите и согласуйте.
+            Отряды предложили мероприятия - посмотрите и согласуйте.
           </Text>
         </Card>
       )}

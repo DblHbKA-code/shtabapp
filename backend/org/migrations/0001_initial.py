@@ -19,7 +19,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('name', models.CharField(max_length=150, unique=True, verbose_name='название')),
-                ('direction', models.CharField(choices=[('sso', 'ССО — строительный'), ('spo', 'СПО — педагогический'), ('sservo', 'ССервО — сервисный'), ('ssho', 'ССхО — сельскохозяйственный'), ('sop', 'СОП — проводников'), ('smo', 'СМО — медицинский'), ('other', 'Другое')], max_length=16, verbose_name='направление')),
+                ('direction', models.CharField(choices=[('sso', 'ССО - строительный'), ('spo', 'СПО - педагогический'), ('sservo', 'ССервО - сервисный'), ('ssho', 'ССхО - сельскохозяйственный'), ('sop', 'СОП - проводников'), ('smo', 'СМО - медицинский'), ('other', 'Другое')], max_length=16, verbose_name='направление')),
                 ('emblem', models.ImageField(blank=True, null=True, upload_to='squads/', verbose_name='эмблема')),
                 ('founded_year', models.PositiveSmallIntegerField(blank=True, null=True, verbose_name='год основания')),
                 ('description', models.TextField(blank=True, verbose_name='описание')),

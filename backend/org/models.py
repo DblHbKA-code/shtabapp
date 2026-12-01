@@ -7,19 +7,22 @@ from django.db.models import Q
 
 class Squad(models.Model):
     class Direction(models.TextChoices):
-        SSHO = 'ssho', 'ССхО — сельскохозяйственный'
-        SSO = 'sso', 'ССО — строительный'
-        SPO = 'spo', 'СПО — педагогический'
-        SSERVO = 'sservo', 'ССервО — сервисный'
-        SPUTO = 'sputo', 'СПутО — путинный'
-        SEO = 'seo', 'СЭО — энергетический'
-        SOP = 'sop', 'СОП — проводников'
-        SMO = 'smo', 'СМО — медицинский'
+        SSHO = 'ssho', 'ССхО - сельскохозяйственный'
+        SSO = 'sso', 'ССО - строительный'
+        SPO = 'spo', 'СПО - педагогический'
+        SSERVO = 'sservo', 'ССервО - сервисный'
+        SPUTO = 'sputo', 'СПутО - путинный'
+        SEO = 'seo', 'СЭО - энергетический'
+        SOP = 'sop', 'СОП - проводников'
+        SMO = 'smo', 'СМО - медицинский'
         OTHER = 'other', 'Другое'
 
     name = models.CharField('название', max_length=150, unique=True)
     direction = models.CharField('направление', max_length=16, choices=Direction.choices)
-    emblem = models.ImageField('эмблема', upload_to='squads/', null=True, blank=True)
+    emblem = models.ImageField(
+        'эмблема', upload_to='squads/', null=True, blank=True,
+        help_text='Значок отряда на бойцовке. Без картинки рисуется нашивка с названием.',
+    )
     founded_year = models.PositiveSmallIntegerField('год основания', null=True, blank=True)
     description = models.TextField('описание', blank=True)
     is_active = models.BooleanField('действующий', default=True)
@@ -78,7 +81,7 @@ class Membership(models.Model):
         return self.position in self.COMMAND_POSITIONS
 
     def __str__(self) -> str:
-        return f'{self.user} — {self.get_position_display()} ({self.squad})'
+        return f'{self.user} - {self.get_position_display()} ({self.squad})'
 
 
 class HQPosition(models.Model):
@@ -102,6 +105,16 @@ class HQPosition(models.Model):
     direction = models.CharField(
         'направление работы', max_length=100, blank=True,
         help_text='Для руководителей направлений и специалистов: спорт, творчество, ДОБРО…',
+    )
+    # Направление РСО для руководителя направления: определяет пиктограмму на его лычке (рис. 4 Положения).
+    # Пока в Штабе только руководители ССхО и СЭО.
+    class RsoDirection(models.TextChoices):
+        SSHO = 'ssho', 'ССхО'
+        SEO = 'seo', 'СЭО'
+
+    rso_direction = models.CharField(
+        'направление РСО', max_length=8, choices=RsoDirection.choices, blank=True,
+        help_text='Только для руководителя направления: какая лычка у него на бойцовке.',
     )
     started_at = models.DateField('с', auto_now_add=True)
     is_active = models.BooleanField('действует', default=True)

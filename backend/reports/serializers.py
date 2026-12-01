@@ -11,7 +11,7 @@ STATUS_LABELS = {MISSING: 'Не сдан', **dict(Report.Status.choices)}
 
 
 def get_report(event: Event) -> Report | None:
-    return getattr(event, 'report', None)  # нет отчёта — getattr вернёт None
+    return getattr(event, 'report', None)  # нет отчёта - getattr вернёт None
 
 
 def report_state(event: Event) -> tuple[str, bool]:
