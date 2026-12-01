@@ -154,18 +154,22 @@ class ReportViewSet(viewsets.ViewSet):
             raise PermissionDenied('Выгрузка доступна организатору и Штабу.')
         if event.status != Event.Status.PUBLISHED or not event.has_ended:
             raise ValidationError('Мероприятие ещё не проведено.')
-        return xlsx_response(excel.event_workbook(event), f'otchet-{event.id}.xlsx')
+        fields = excel.parse_fields(request.query_params.get('fields'), excel.EVENT_DEFAULT_FIELDS,
+                                    single_event=True)
+        return xlsx_response(excel.event_workbook(event, fields), f'otchet-{event.id}.xlsx')
 
     @action(detail=False, methods=['get'], url_path='export')
     def summary_export(self, request):
         filters = Filters(request.user, request.query_params)
+        fields = excel.parse_fields(request.query_params.get('fields'), excel.SUMMARY_DEFAULT_FIELDS,
+                                    single_event=False)
         events = filters.events()
         if not events.exists():
             raise ValidationError('Нет проведённых мероприятий по этим условиям.')
         name = 'svodka'
         if filters.date_from or filters.date_to:
             name += f'-{filters.date_from or ""}--{filters.date_to or ""}'
-        return xlsx_response(excel.summary_workbook(events, filters), f'{name}.xlsx')
+        return xlsx_response(excel.summary_workbook(events, filters, fields), f'{name}.xlsx')
 
     @action(detail=False, methods=['get'])
     def dashboard(self, request):

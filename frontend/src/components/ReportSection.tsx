@@ -4,9 +4,10 @@ import {
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { api, apiDownload, ApiError } from '../api'
+import { api, ApiError } from '../api'
 import { formatDate, formatDateTime } from '../format'
 import { REPORT_STATUS_COLORS, type ReportDetail } from '../types'
+import { ExportFieldsModal } from './ExportFieldsModal'
 
 /** Отчёт по проведённому мероприятию: заполнение, сдача, проверка, выгрузка. */
 export function ReportSection({ eventId }: { eventId: number }) {
@@ -60,10 +61,7 @@ function ReportView({ report }: { report: ReportDetail }) {
     onSuccess: onDone,
     onError,
   })
-  const download = useMutation({
-    mutationFn: () => apiDownload(`/reports/${eventId}/export/`, `otchet-${eventId}.xlsx`),
-    onError,
-  })
+  const [exporting, setExporting] = useState(false)
 
   return (
     <>
@@ -75,7 +73,7 @@ function ReportView({ report }: { report: ReportDetail }) {
           </Badge>
           {report.overdue && <Badge color="red">просрочен</Badge>}
         </Group>
-        <Button size="xs" variant="light" loading={download.isPending} onClick={() => download.mutate()}>
+        <Button size="xs" variant="light" onClick={() => setExporting(true)}>
           Скачать Excel
         </Button>
       </Group>
@@ -230,6 +228,14 @@ function ReportView({ report }: { report: ReportDetail }) {
           </Table>
         </Table.ScrollContainer>
       )}
+
+      <ExportFieldsModal
+        kind="event"
+        path={`/reports/${eventId}/export/`}
+        filename={`otchet-${eventId}.xlsx`}
+        opened={exporting}
+        onClose={() => setExporting(false)}
+      />
 
       <Modal opened={returning} onClose={() => setReturning(false)} title="Вернуть отчёт на доработку">
         <Stack>

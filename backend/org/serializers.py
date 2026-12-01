@@ -47,13 +47,14 @@ class MemberDetailSerializer(MemberSerializer):
     phone = serializers.CharField(source='user.phone', read_only=True)
     faculty = serializers.CharField(source='user.faculty', read_only=True)
     course = serializers.IntegerField(source='user.course', read_only=True)
+    study_group = serializers.CharField(source='user.study_group', read_only=True)
     must_change_password = serializers.BooleanField(
         source='user.must_change_password', read_only=True,
     )
 
     class Meta(MemberSerializer.Meta):
         fields = MemberSerializer.Meta.fields + (
-            'username', 'phone', 'faculty', 'course', 'must_change_password',
+            'username', 'phone', 'faculty', 'course', 'study_group', 'must_change_password',
         )
 
 
@@ -64,6 +65,7 @@ class NewAccountSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
     faculty = serializers.CharField(max_length=200, required=False, allow_blank=True)
     course = serializers.IntegerField(min_value=1, max_value=6, required=False, allow_null=True)
+    study_group = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
 
 class NewMemberSerializer(NewAccountSerializer):

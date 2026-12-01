@@ -122,6 +122,7 @@ export function SquadPage() {
               <Table.Tr>
                 <Table.Th>ФИО</Table.Th>
                 <Table.Th>Должность</Table.Th>
+                {manager && <Table.Th>Группа</Table.Th>}
                 {manager && <Table.Th>Логин</Table.Th>}
                 {manager && <Table.Th>Телефон</Table.Th>}
                 {manager && <Table.Th w={40} />}
@@ -159,6 +160,7 @@ export function SquadPage() {
                         <Text size="sm">{m.position_display}</Text>
                       )}
                     </Table.Td>
+                    {manager && <Table.Td>{m.study_group || '—'}</Table.Td>}
                     {manager && (
                       <Table.Td>
                         <Text size="sm" ff="monospace">

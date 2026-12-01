@@ -1,0 +1,9 @@
+# Единые переносы строк LF в репозитории и в рабочей папке:
+# git не будет конвертировать их и предупреждать «LF will be replaced by CRLF».
+* text=auto eol=lf
+
+# Двоичные файлы не трогаем
+*.png binary
+*.jpg binary
+*.ico binary
+*.xlsx binary

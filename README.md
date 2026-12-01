@@ -125,9 +125,13 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 | GET | `/api/reports/?state=missing\|draft\|submitted\|returned\|accepted\|overdue` | проведённые мероприятия и состояние их отчётов |
 | GET, PATCH | `/api/reports/{event_id}/` | отчёт: `description`, `links`, `external_participants`; участники — из отметок |
 | POST | `/api/reports/{event_id}/submit/`, `accept/`, `return/` (`comment`) | сдать, принять, вернуть на доработку |
-| GET | `/api/reports/{event_id}/export/` | Excel по мероприятию |
-| GET | `/api/reports/export/?...` | сводный Excel: листы «Мероприятия», «Участники», «По сферам» |
+| GET | `/api/reports/{event_id}/export/?fields=` | Excel по мероприятию: таблица участников |
+| GET | `/api/reports/export/?...&fields=` | сводный Excel: листы «Участники», «Мероприятия», «По сферам» |
 | GET | `/api/reports/dashboard/?...` | показатели для дашборда |
+
+`fields` — столбцы таблицы участников через запятую: `num`, `event_date`, `event` (только в сводной), `full_name`,
+`study_group`, `squad`, `role`, `faculty`, `course`, `phone`. По умолчанию: `num,full_name,study_group`
+(в сводной ещё `event_date,event`). Порядок столбцов фиксированный.
 
 Срок сдачи — 3 дня после окончания мероприятия. Принятый отчёт закрывает отметку присутствия.
 

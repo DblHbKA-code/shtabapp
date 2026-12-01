@@ -55,6 +55,7 @@ export interface Member {
   phone?: string
   faculty?: string
   course?: number | null
+  study_group?: string
   must_change_password?: boolean
 }
 

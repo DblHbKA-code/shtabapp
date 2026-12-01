@@ -2,11 +2,12 @@ import {
   Alert, Anchor, Badge, Button, Checkbox, Group, Loader, Paper, Progress, Select, SimpleGrid, Stack,
   Table, Tabs, Text, TextInput, Title,
 } from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api, apiDownload, ApiError } from '../api'
+import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { ExportFieldsModal } from '../components/ExportFieldsModal'
 import { formatDate } from '../format'
 import {
   REPORT_STATUS_COLORS, type Dashboard, type Paginated, type ReportRow, type Sphere, type Squad,
@@ -320,17 +321,14 @@ function DashboardView({ qs }: { qs: string }) {
 
 function ReportsList({ qs, state, onState }: { qs: string; state: string; onState: (v: string) => void }) {
   const [selected, setSelected] = useState<number[]>([])
-  const [error, setError] = useState<string | null>(null)
+  // адрес выгрузки; null — окно выбора столбцов закрыто
+  const [exportPath, setExportPath] = useState<string | null>(null)
   const query = useQuery({
     queryKey: ['reports', 'list', qs, state],
     queryFn: () => api<ReportRow[]>(`/reports/?${qs}${state ? `&state=${state}` : ''}`),
   })
-  const download = useMutation({
-    mutationFn: (ids: number[] | null) =>
-      apiDownload(`/reports/export/?${qs}${ids ? `&events=${ids.join(',')}` : ''}`, 'svodka.xlsx'),
-    onSuccess: () => setError(null),
-    onError: (err) => setError(err instanceof ApiError ? err.message : 'Не удалось выгрузить'),
-  })
+  const openExport = (ids: number[] | null) =>
+    setExportPath(`/reports/export/?${qs}${ids ? `&events=${ids.join(',')}` : ''}`)
 
   const rows = query.data ?? []
   const allSelected = rows.length > 0 && rows.every((r) => selected.includes(r.event_id))
@@ -340,24 +338,19 @@ function ReportsList({ qs, state, onState }: { qs: string; state: string; onStat
       <Group justify="space-between" mb="sm" align="flex-end">
         <Select label="Статус отчёта" data={STATES} value={state} onChange={(v) => onState(v ?? '')} allowDeselect={false} w={200} />
         <Group gap="xs">
-          <Button
-            variant="light"
-            disabled={selected.length === 0}
-            loading={download.isPending && download.variables !== null}
-            onClick={() => download.mutate(selected)}
-          >
+          <Button variant="light" disabled={selected.length === 0} onClick={() => openExport(selected)}>
             Выгрузить выбранные{selected.length ? ` (${selected.length})` : ''}
           </Button>
-          <Button loading={download.isPending && download.variables === null} onClick={() => download.mutate(null)}>
-            Сводная по фильтру
-          </Button>
+          <Button onClick={() => openExport(null)}>Сводная по фильтру</Button>
         </Group>
       </Group>
-      {error && (
-        <Alert color="red" mb="sm" withCloseButton onClose={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
+      <ExportFieldsModal
+        kind="summary"
+        path={exportPath}
+        filename="svodka.xlsx"
+        opened={exportPath !== null}
+        onClose={() => setExportPath(null)}
+      />
       {query.isPending && <Loader />}
       {query.error && (
         <Alert color="red">{query.error instanceof ApiError ? query.error.message : 'Ошибка'}</Alert>

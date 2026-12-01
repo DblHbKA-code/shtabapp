@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
 import { POSITIONS, type Credentials, type Member, type Position } from '../types'
 
-const EMPTY = { last_name: '', first_name: '', middle_name: '', phone: '', faculty: '' }
+const EMPTY = { last_name: '', first_name: '', middle_name: '', phone: '', faculty: '', study_group: '' }
 
 export function AddMemberModal({
   squadId,
@@ -74,9 +74,10 @@ export function AddMemberModal({
             <TextInput label="Имя" required {...field('first_name')} />
             <TextInput label="Отчество" {...field('middle_name')} />
           </SimpleGrid>
-          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <TextInput label="Телефон" {...field('phone')} />
             <TextInput label="Факультет" {...field('faculty')} />
+            <TextInput label="Группа" placeholder="Например, АГ2401" {...field('study_group')} />
             <NumberInput label="Курс" min={1} max={6} value={course} onChange={setCourse} />
           </SimpleGrid>
           <Select

@@ -10,7 +10,7 @@ class UserAdmin(BaseUserAdmin):
     search_fields = ('username', 'last_name', 'first_name', 'middle_name', 'phone')
     fieldsets = BaseUserAdmin.fieldsets + (
         ('Профиль', {
-            'fields': ('middle_name', 'phone', 'birth_date', 'faculty', 'course', 'photo',
+            'fields': ('middle_name', 'phone', 'birth_date', 'faculty', 'course', 'study_group', 'photo',
                        'must_change_password'),
         }),
     )

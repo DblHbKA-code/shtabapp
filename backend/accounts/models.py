@@ -10,6 +10,7 @@ class User(AbstractUser):
     birth_date = models.DateField('дата рождения', null=True, blank=True)
     faculty = models.CharField('факультет', max_length=200, blank=True)
     course = models.PositiveSmallIntegerField('курс', null=True, blank=True)
+    study_group = models.CharField('учебная группа', max_length=50, blank=True)
     photo = models.ImageField('фото', upload_to='users/', null=True, blank=True)
     must_change_password = models.BooleanField(
         'сменить пароль при входе',
