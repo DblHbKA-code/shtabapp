@@ -37,6 +37,7 @@ export function EventCard({ event }: { event: ShtabEvent }) {
         <Badge variant="outline" color="gray">
           Участников: {seats}
         </Badge>
+        {event.report?.overdue && <Badge color="red">отчёт просрочен</Badge>}
         {event.my_participation && (
           <Badge color="green" variant="filled">
             {event.my_participation.attended ? 'Был' : 'Записан'}

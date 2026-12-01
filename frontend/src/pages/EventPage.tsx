@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { ParticipantsSection } from '../components/ParticipantsSection'
+import { ReportSection } from '../components/ReportSection'
 import { TasksSection } from '../components/TasksSection'
 import { formatRange } from '../format'
 import { EVENT_STATUS_COLORS, type ShtabEvent } from '../types'
@@ -210,6 +211,7 @@ export function EventPage() {
         </Group>
       )}
 
+      {event.report && <ReportSection eventId={event.id} />}
       {event.status !== 'draft' && <ParticipantsSection event={event} />}
       <TasksSection event={event} />
 

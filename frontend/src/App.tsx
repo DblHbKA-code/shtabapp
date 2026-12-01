@@ -10,6 +10,7 @@ import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
 import { HQPage } from './pages/HQPage'
 import { LoginPage } from './pages/LoginPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { SquadPage } from './pages/SquadPage'
 import { SquadsPage } from './pages/SquadsPage'
 
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="events/new" element={<EventFormPage />} />
         <Route path="events/:id" element={<EventPage />} />
         <Route path="events/:id/edit" element={<EventFormPage />} />
+        <Route path="reports" element={<ReportsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

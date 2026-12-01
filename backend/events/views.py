@@ -35,7 +35,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Event.objects.select_related('sphere', 'organizer_squad', 'created_by').annotate(
+        qs = Event.objects.select_related('sphere', 'organizer_squad', 'created_by', 'report').annotate(
             participants_count=Count('participations', distinct=True),
             attended_count=Count('participations', filter=Q(participations__attended=True), distinct=True),
         ).prefetch_related(Prefetch(

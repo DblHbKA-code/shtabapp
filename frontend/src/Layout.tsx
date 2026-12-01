@@ -17,6 +17,9 @@ export function Layout() {
       : []),
     { to: '/squads', label: 'Отряды', exact: true },
     { to: '/hq', label: 'Штаб', exact: false },
+    ...(user?.permissions.is_hq_staff || user?.permissions.commanded_squad_ids.length
+      ? [{ to: '/reports', label: 'Отчётность', exact: false }]
+      : []),
   ]
 
   return (

@@ -115,6 +115,22 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 | GET | `/api/events/tasks/mine/` | мои незакрытые задачи |
 | GET | `/api/events/spheres/` | сферы (справочник в админке) |
 
+### Отчётность (этап 3)
+
+Общие фильтры: `from`, `to` (ГГГГ-ММ-ДД), `squad`, `sphere`, `events` (id через запятую).
+Штаб видит все отряды, командный состав — только свой.
+
+| Метод | Путь | Что делает |
+|---|---|---|
+| GET | `/api/reports/?state=missing\|draft\|submitted\|returned\|accepted\|overdue` | проведённые мероприятия и состояние их отчётов |
+| GET, PATCH | `/api/reports/{event_id}/` | отчёт: `description`, `links`, `external_participants`; участники — из отметок |
+| POST | `/api/reports/{event_id}/submit/`, `accept/`, `return/` (`comment`) | сдать, принять, вернуть на доработку |
+| GET | `/api/reports/{event_id}/export/` | Excel по мероприятию |
+| GET | `/api/reports/export/?...` | сводный Excel: листы «Мероприятия», «Участники», «По сферам» |
+| GET | `/api/reports/dashboard/?...` | показатели для дашборда |
+
+Срок сдачи — 3 дня после окончания мероприятия. Принятый отчёт закрывает отметку присутствия.
+
 ## Переменные окружения (продакшен)
 
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.

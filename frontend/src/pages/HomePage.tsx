@@ -5,7 +5,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { EventCard } from '../components/EventCard'
 import { formatDate } from '../format'
-import type { EventTask, Paginated, ShtabEvent } from '../types'
+import type { EventTask, Paginated, ReportRow, ShtabEvent } from '../types'
 
 export function HomePage() {
   const { user } = useAuth()
@@ -25,6 +25,18 @@ export function HomePage() {
   const pending = useQuery({
     queryKey: ['events', 'pending', 'home'],
     queryFn: () => api<Paginated<ShtabEvent>>('/events/?pending=1'),
+    enabled: Boolean(user?.permissions.can_review_events),
+  })
+
+  const canReports = Boolean(user?.permissions.is_hq_staff || user?.permissions.commanded_squad_ids.length)
+  const overdueReports = useQuery({
+    queryKey: ['reports', 'list', 'home-overdue'],
+    queryFn: () => api<ReportRow[]>('/reports/?state=overdue'),
+    enabled: canReports,
+  })
+  const submittedReports = useQuery({
+    queryKey: ['reports', 'list', 'home-submitted'],
+    queryFn: () => api<ReportRow[]>('/reports/?state=submitted'),
     enabled: Boolean(user?.permissions.can_review_events),
   })
 
@@ -56,6 +68,23 @@ export function HomePage() {
           <Text fw={600}>Ждут согласования: {pending.data!.count}</Text>
           <Text size="sm" c="dimmed">
             Отряды предложили мероприятия — посмотрите и согласуйте.
+          </Text>
+        </Card>
+      )}
+
+      {(overdueReports.data?.length ?? 0) > 0 && (
+        <Card withBorder mb="lg" component={Link} to="/reports?tab=reports&state=overdue" bg="var(--mantine-color-red-light)">
+          <Text fw={600}>Просрочено отчётов: {overdueReports.data!.length}</Text>
+          <Text size="sm" c="dimmed">
+            Отчёт сдаётся в течение 3 дней после мероприятия.
+          </Text>
+        </Card>
+      )}
+      {(submittedReports.data?.length ?? 0) > 0 && (
+        <Card withBorder mb="lg" component={Link} to="/reports?tab=reports&state=submitted" bg="var(--mantine-color-yellow-light)">
+          <Text fw={600}>Отчётов на проверке: {submittedReports.data!.length}</Text>
+          <Text size="sm" c="dimmed">
+            Примите или верните на доработку.
           </Text>
         </Card>
       )}

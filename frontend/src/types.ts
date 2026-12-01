@@ -145,6 +145,83 @@ export interface ShtabEvent {
   has_ended: boolean
   my_participation: { id: number; role: ParticipationRole; attended: boolean } | null
   permissions: EventPermissions | null
+  report: ReportSummary | null
+}
+
+// --- Отчётность ---
+
+export type ReportStatus = 'missing' | 'draft' | 'submitted' | 'returned' | 'accepted'
+
+export const REPORT_STATUS_COLORS: Record<ReportStatus, string> = {
+  missing: 'gray',
+  draft: 'gray',
+  submitted: 'yellow',
+  returned: 'orange',
+  accepted: 'green',
+}
+
+export interface ReportSummary {
+  status: ReportStatus
+  status_display: string
+  deadline: string
+  overdue: boolean
+}
+
+export interface ReportDetail {
+  event: {
+    id: number
+    title: string
+    starts_at: string
+    ends_at: string
+    location: string
+    sphere_name: string
+    organizer_name: string
+  }
+  exists: boolean
+  description: string
+  links: string[]
+  external_participants: number
+  participants: { id: number; full_name: string; squad_name: string | null; role_display: string }[]
+  participants_count: number
+  total_participants: number
+  status: ReportStatus
+  status_display: string
+  review_comment: string
+  reviewed_by_name: string | null
+  submitted_by_name: string | null
+  submitted_at: string | null
+  deadline: string
+  overdue: boolean
+  permissions: { can_edit: boolean; can_submit: boolean; can_accept: boolean; can_return: boolean }
+}
+
+export interface ReportRow {
+  event_id: number
+  title: string
+  starts_at: string
+  ends_at: string
+  location: string
+  sphere_name: string
+  organizer_name: string
+  attended_count: number
+  report: ReportSummary
+}
+
+export interface Dashboard {
+  totals: { events: number; attendances: number; unique_participants: number; external_participants: number }
+  reports: Record<ReportStatus, number>
+  overdue: { event_id: number; title: string; starts_at: string; organizer_name: string }[]
+  by_sphere: { sphere: string; events: number; attendances: number }[]
+  by_month: { month: string; events: number; attendances: number }[]
+  by_squad: {
+    squad_id: number
+    squad: string
+    direction: string
+    members: number
+    active_members: number
+    attendances: number
+    organized_events: number
+  }[]
 }
 
 export type ParticipationRole = 'participant' | 'organizer' | 'winner'

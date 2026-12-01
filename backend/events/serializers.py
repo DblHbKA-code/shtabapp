@@ -46,6 +46,7 @@ class EventSerializer(serializers.ModelSerializer):
     has_ended = serializers.BooleanField(read_only=True)
     my_participation = serializers.SerializerMethodField()
     permissions = serializers.SerializerMethodField()
+    report = serializers.SerializerMethodField()
 
     class Meta:
         model = Event
@@ -55,7 +56,7 @@ class EventSerializer(serializers.ModelSerializer):
             'status', 'status_display', 'review_comment', 'capacity',
             'registration_mode', 'registration_mode_display', 'open_to_all_squads',
             'participants_count', 'attended_count', 'has_started', 'has_ended',
-            'my_participation', 'permissions',
+            'my_participation', 'permissions', 'report',
         )
         read_only_fields = ('status', 'review_comment')
 
@@ -64,6 +65,12 @@ class EventSerializer(serializers.ModelSerializer):
 
     def _user(self):
         return self.context['request'].user
+
+    def get_report(self, event):
+        """Краткое состояние отчёта; null — до окончания мероприятия или если оно не опубликовано."""
+        from reports.serializers import report_summary  # отчёты зависят от мероприятий, не наоборот
+
+        return report_summary(event)
 
     def get_my_participation(self, event):
         mine = getattr(event, 'my_participations', None)
@@ -88,8 +95,10 @@ class EventSerializer(serializers.ModelSerializer):
             'registrable_squad_ids': [
                 s for s in squads if perms.can_register_squad_members(user, event, s)
             ],
-            'can_mark_attendance': event.status == Event.Status.PUBLISHED and event.has_started and (
-                perms.can_mark_attendance(user, event, None) or bool(squads)
+            'can_mark_attendance': (
+                event.status == Event.Status.PUBLISHED and event.has_started
+                and not perms.participants_locked(event)
+                and (perms.can_mark_attendance(user, event, None) or bool(squads))
             ),
         }
 
