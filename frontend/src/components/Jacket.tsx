@@ -167,7 +167,7 @@ function Front({ profile, id }: { profile: Profile; id: string }) {
 
       {/* под левым карманом: экс-нашивки */}
       {ins.ex_patches.slice(0, 3).map((e, i) => (
-        <ExPatchShape key={e.id} x={412} y={278 + i * 28} kind={e.kind}
+        <ExPatchShape key={e.id} x={412} y={278 + i * 28} kind={e.kind} direction={e.rso_direction}
           label={`${e.kind_display} (${e.level_display}), ${e.year_from}-${e.year_to}`} />
       ))}
 

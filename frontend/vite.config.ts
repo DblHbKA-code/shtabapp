@@ -7,8 +7,16 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // свой service worker (src/sw.ts): кэш интерфейса + Web Push
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      injectRegister: 'auto',
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'badge-96.png'],
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      },
       manifest: {
         name: 'Штаб СО КубГАУ',
         short_name: 'Штаб СО',
@@ -17,14 +25,24 @@ export default defineConfig({
         theme_color: '#b91c1c',
         background_color: '#ffffff',
         display: 'standalone',
+        orientation: 'portrait',
         start_url: '/',
+        scope: '/',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+        shortcuts: [
+          { name: 'Мероприятия', url: '/events', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Моя бойцовка', url: '/profile', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
         ],
       },
-      workbox: {
-        // API не кэшируем, чтобы не показывать устаревшие данные
-        navigateFallbackDenylist: [/^\/api/, /^\/admin/, /^\/media/],
+      devOptions: {
+        // в режиме разработки service worker тоже работает - для проверки push
+        enabled: true,
+        type: 'module',
       },
     }),
   ],

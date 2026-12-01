@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { EventCard } from '../components/EventCard'
+import { InstallBanner } from '../components/InstallBanner'
 import { formatDate } from '../format'
 import type { EventTask, Paginated, ReportRow, ShtabEvent } from '../types'
 
@@ -46,6 +47,7 @@ export function HomePage() {
 
   return (
     <>
+      <InstallBanner />
       <Title order={2} mb={4}>
         Привет, {user?.first_name || user?.username}!
       </Title>

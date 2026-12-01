@@ -237,6 +237,7 @@ class ExPatch(models.Model):
         COMMISSAR = 'commissar', 'Экс-комиссар'
         METHODIST = 'methodist', 'Экс-мастер / методист'
         PRESS = 'press', 'Экс-пресс-служба'
+        DIRECTION_HEAD = 'direction_head', 'Экс-руководитель направления'
 
     class Level(models.TextChoices):
         SQUAD = 'squad', 'Отряд'
@@ -247,6 +248,10 @@ class ExPatch(models.Model):
     )
     kind = models.CharField('должность', max_length=16, choices=Kind.choices)
     level = models.CharField('уровень', max_length=8, choices=Level.choices, default=Level.SQUAD)
+    rso_direction = models.CharField(
+        'направление РСО', max_length=8, blank=True,
+        help_text='Для экс-руководителя направления: ssho или seo (пиктограмма на нашивке).',
+    )
     year_from = models.PositiveSmallIntegerField('с года')
     year_to = models.PositiveSmallIntegerField('по год')
     awarded_by = models.ForeignKey(

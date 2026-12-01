@@ -9,6 +9,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from config.uploads import validated_image
+from notifications import events as notify
 
 from org.models import Membership
 from org.permissions import commanded_squad_ids, is_hq_staff
@@ -130,6 +131,8 @@ class EventViewSet(viewsets.ModelViewSet):
             event.status = Event.Status.PENDING
         event.review_comment = ''
         event.save()
+        if event.status == Event.Status.PUBLISHED:
+            notify.event_published(event, request.user)
         return Response(self._fresh(event))
 
     @action(detail=True, methods=['post'])
@@ -143,6 +146,7 @@ class EventViewSet(viewsets.ModelViewSet):
         event.reviewed_by, event.reviewed_at = request.user, timezone.now()
         event.review_comment = request.data.get('comment', '')
         event.save()
+        notify.event_published(event, request.user)
         return Response(self._fresh(event))
 
     @action(detail=True, methods=['post'])
@@ -165,8 +169,11 @@ class EventViewSet(viewsets.ModelViewSet):
         event = self.get_object()
         if not perms.can_edit_event(request.user, event):
             raise PermissionDenied('Нет прав.')
+        was_published = event.status == Event.Status.PUBLISHED
         event.status = Event.Status.CANCELLED
         event.save(update_fields=['status', 'updated_at'])
+        if was_published:
+            notify.event_cancelled(event, request.user)
         return Response(self._fresh(event))
 
     @action(detail=True, methods=['post', 'delete'], parser_classes=[MultiPartParser])
@@ -235,6 +242,7 @@ class EventViewSet(viewsets.ModelViewSet):
                     )
                     for m in new
                 ]
+                notify.participants_registered(event, created, request.user)
         return Response(ParticipationSerializer(created, many=True).data,
                         status=status.HTTP_201_CREATED)
 
@@ -296,6 +304,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventTaskSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         task = serializer.save(event=event, created_by=request.user)
+        notify.task_assigned(task, request.user)
         return Response(EventTaskSerializer(task).data, status=status.HTTP_201_CREATED)
 
 
@@ -307,7 +316,10 @@ class EventTaskViewSet(mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewse
         task = serializer.instance
         user = self.request.user
         if perms.can_manage_tasks(user, task.event):
-            serializer.save()
+            old_assignee = task.assignee_id
+            task = serializer.save()
+            if task.assignee_id != old_assignee:
+                notify.task_assigned(task, user)
             return
         # ответственный может только менять статус своей задачи
         if task.assignee_id == user.pk and set(serializer.validated_data) <= {'status'}:

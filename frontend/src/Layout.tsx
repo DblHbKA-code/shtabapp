@@ -2,6 +2,7 @@ import { AppShell, Burger, Button, Group, Menu, NavLink, Text, UnstyledButton } 
 import { useDisclosure } from '@mantine/hooks'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth'
+import { NotificationBell } from './components/NotificationBell'
 
 export function Layout() {
   const { user, logout } = useAuth()
@@ -41,6 +42,8 @@ export function Layout() {
               </Text>
             </UnstyledButton>
           </Group>
+          <Group gap={4} wrap="nowrap">
+          <NotificationBell />
           <Menu position="bottom-end">
             <Menu.Target>
               <Button variant="subtle" color="gray" style={{ maxWidth: 220 }}>
@@ -61,6 +64,7 @@ export function Layout() {
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
+          </Group>
         </Group>
       </AppShell.Header>
 

@@ -35,7 +35,7 @@ Invoke-Step 'migrations' (Join-Path $root 'backend') {
 
 Invoke-Step 'frontend build' (Join-Path $root 'frontend') {
     npm run build --silent
-} { param($o) ($o | Select-String 'built in').Line.Trim() }
+} { param($o) ($o | Select-String 'built in' | Select-Object -Last 1).Line.Trim() }
 
 Invoke-Step 'frontend lint' (Join-Path $root 'frontend') {
     npm run lint --silent

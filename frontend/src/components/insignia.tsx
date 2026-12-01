@@ -147,8 +147,15 @@ export function PositionPatch({ x, y, role, direction, chevrons, w = 96, label }
 }
 
 /** Экс-нашивка (рис. 7): квадрат с пиктограммой и V-образная полоса. */
-export function ExPatchShape({ x, y, kind, label }: { x: number; y: number; kind: string; label: string }) {
-  const icon = kind === 'press' ? 'press_head' : kind
+export function ExPatchShape({ x, y, kind, label, direction }: {
+  x: number
+  y: number
+  kind: string
+  label: string
+  direction?: string
+}) {
+  // у экс-руководителя направления - пиктограмма направления
+  const icon = kind === 'press' ? 'press_head' : kind === 'direction_head' ? direction || 'sso' : kind
   return (
     <g>
       <title>{label}</title>

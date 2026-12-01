@@ -155,6 +155,23 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 
 Уровни, достижения, каталог персонализации и картинки шевронов (РСО, регион, Штаб) настраиваются в админке (раздел «Геймификация»). Бойцовка рисуется по «Положению о символике и атрибутике РСО».
 
+### Уведомления (этап 5)
+
+| Метод | Путь | Что делает |
+|---|---|---|
+| GET | `/api/notifications/` | последние 50 уведомлений и число непрочитанных |
+| POST | `/api/notifications/read/` | `{ids}` - отметить прочитанными, без ids - все |
+| GET | `/api/notifications/push/key/` | включён ли push и открытый VAPID-ключ |
+| POST, DELETE | `/api/notifications/push/subscription/` | подписать или отписать это устройство |
+
+Уведомляем о новых мероприятиях, записи командиром, отмене, задачах; напоминания (мероприятие в ближайшие сутки,
+срок задачи завтра) рассылает `manage.py send_reminders` (в Docker - контейнер `scheduler`).
+Ключи push: `manage.py generate_vapid`, вставить в `backend/.env` (разработка) или `.env` (Docker).
+
+## Развёртывание
+
+Docker Compose: PostgreSQL, Django, планировщик напоминаний, nginx с PWA. Инструкция: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Переменные окружения (продакшен)
 
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.

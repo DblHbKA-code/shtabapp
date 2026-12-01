@@ -100,20 +100,33 @@ EX_KIND_BY_HQ_ROLE = {
     HQPosition.Role.COMMISSAR: ExPatch.Kind.COMMISSAR,
     HQPosition.Role.METHODIST: ExPatch.Kind.METHODIST,
     HQPosition.Role.PRESS_HEAD: ExPatch.Kind.PRESS,
+    HQPosition.Role.DIRECTION_HEAD: ExPatch.Kind.DIRECTION_HEAD,
 }
 
 
 class ExPatchSerializer(serializers.ModelSerializer):
-    kind_display = serializers.CharField(source='get_kind_display', read_only=True)
+    kind_display = serializers.SerializerMethodField()
     level_display = serializers.CharField(source='get_level_display', read_only=True)
 
     class Meta:
         model = ExPatch
-        fields = ('id', 'user', 'kind', 'kind_display', 'level', 'level_display', 'year_from', 'year_to')
+        fields = ('id', 'user', 'kind', 'kind_display', 'level', 'level_display', 'rso_direction',
+                  'year_from', 'year_to')
+
+    def get_kind_display(self, patch):
+        label = patch.get_kind_display()
+        if patch.kind == ExPatch.Kind.DIRECTION_HEAD and patch.rso_direction:
+            label += f' {HQPosition.RsoDirection(patch.rso_direction).label}'
+        return label
 
     def validate(self, attrs):
         if attrs['year_to'] < attrs['year_from']:
             raise serializers.ValidationError({'year_to': 'Конец периода раньше начала.'})
+        if attrs['kind'] == ExPatch.Kind.DIRECTION_HEAD:
+            if attrs.get('rso_direction') not in HQPosition.RsoDirection.values:
+                raise serializers.ValidationError({'rso_direction': 'Укажите направление: ССхО или СЭО.'})
+        else:
+            attrs['rso_direction'] = ''
         if ExPatch.objects.filter(user=attrs['user'], kind=attrs['kind'], level=attrs['level']).exists():
             raise serializers.ValidationError('Такая экс-нашивка у бойца уже есть (одна каждого типа).')
         return attrs
@@ -132,6 +145,7 @@ def ex_candidates(user) -> list[dict]:
         kind = EX_KIND_BY_HQ_ROLE[p.role]
         if (kind, ExPatch.Level.HQ) not in have:
             out.append({'kind': kind, 'level': ExPatch.Level.HQ, 'where': 'Штаб',
+                        'rso_direction': p.rso_direction,
                         'year_from': p.started_at.year, 'year_to': p.started_at.year})
     return out
 

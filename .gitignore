@@ -16,3 +16,7 @@ frontend/dist/
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Docker и сервер
+backups/
+frontend/dev-dist/

@@ -5,7 +5,8 @@ DEV_ADMIN_PASSWORD и DEV_BOEC_PASSWORD (например, в backend/.env);
 если переменная не задана, пароль генерируется и печатается в консоль.
 
 С флагом --demo дополнительно создаются (повторный запуск ничего не дублирует):
-- admin - командир Штаба, boec - командир отряда «Викинг» (без обязательной смены пароля);
+- admin - суперпользователь (без должности в Штабе: настоящего командира назначают при внедрении),
+  boec - командир отряда «Викинг» (без обязательной смены пароля);
 - два бойца «Викинга» без пароля для входа (только для списков);
 - мероприятия: идущее сейчас с записанными бойцами, предстоящее Штаба,
   отрядное на согласовании.
@@ -79,13 +80,12 @@ class Command(BaseCommand):
 
     def create_demo(self):
         from events.models import Event, Participation, Sphere
-        from org.models import HQPosition, Membership, Squad
+        from org.models import Membership, Squad
 
         admin = User.objects.get(username='admin')
         boec = User.objects.get(username='boec')
         viking = Squad.objects.get(name='Викинг')
 
-        HQPosition.objects.get_or_create(user=admin, role=HQPosition.Role.COMMANDER, is_active=True)
         if not Membership.objects.filter(user=boec, is_active=True).exists():
             Membership.objects.create(user=boec, squad=viking, position=Membership.Position.COMMANDER)
 
@@ -131,5 +131,5 @@ class Command(BaseCommand):
         )
         semester.participants.add(boec, *fighters)
 
-        self.stdout.write('демо-данные: admin - командир Штаба, boec - командир «Викинга», '
+        self.stdout.write('демо-данные: boec - командир «Викинга», '
                           '2 бойца, 3 мероприятия, целина «Викинга»')

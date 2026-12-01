@@ -211,7 +211,9 @@ export interface Profile {
   }
   badges: EarnedBadge[]
   worn_badge_ids: number[]
-  ex_candidates: { kind: string; level: string; where: string; year_from: number; year_to: number }[] | null
+  ex_candidates:
+    | { kind: string; level: string; where: string; rso_direction?: string; year_from: number; year_to: number }[]
+    | null
   achievements: {
     id: number
     title: string
@@ -233,6 +235,7 @@ export interface ExPatch {
   kind_display: string
   level: string
   level_display: string
+  rso_direction: string
   year_from: number
   year_to: number
 }

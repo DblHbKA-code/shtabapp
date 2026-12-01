@@ -20,6 +20,7 @@ const EX_KINDS = [
   { value: 'commissar', label: 'Экс-комиссар' },
   { value: 'methodist', label: 'Экс-мастер / методист' },
   { value: 'press', label: 'Экс-пресс-служба' },
+  { value: 'direction_head', label: 'Экс-руководитель направления' },
 ]
 const EX_LEVELS = [
   { value: 'squad', label: 'Отряд' },
@@ -34,12 +35,16 @@ function ExPatchModal({ profile, opened, onClose }: { profile: Profile; opened: 
   const [level, setLevel] = useState<string | null>(first?.level ?? 'squad')
   const [from, setFrom] = useState<number | string>(() => first?.year_from ?? new Date().getFullYear() - 1)
   const [to, setTo] = useState<number | string>(() => first?.year_to ?? new Date().getFullYear())
+  const [direction, setDirection] = useState<string | null>(first?.rso_direction || 'ssho')
 
   const award = useMutation({
     mutationFn: () =>
       api('/game/ex-patches/', {
         method: 'POST',
-        body: { user: profile.user.id, kind, level, year_from: Number(from), year_to: Number(to) },
+        body: {
+          user: profile.user.id, kind, level, year_from: Number(from), year_to: Number(to),
+          rso_direction: kind === 'direction_head' ? direction : '',
+        },
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profile'] })
@@ -63,6 +68,7 @@ function ExPatchModal({ profile, opened, onClose }: { profile: Profile; opened: 
                     setLevel(c.level)
                     setFrom(c.year_from)
                     setTo(c.year_to)
+                    if (c.rso_direction) setDirection(c.rso_direction)
                   }}>
                     {EX_KINDS.find((k) => k.value === c.kind)?.label} · {c.where} · {c.year_from}-{c.year_to}
                   </Anchor>
@@ -76,6 +82,10 @@ function ExPatchModal({ profile, opened, onClose }: { profile: Profile; opened: 
           <Select label="Нашивка" data={EX_KINDS} value={kind} onChange={setKind} allowDeselect={false} />
           <Select label="Уровень" data={EX_LEVELS} value={level} onChange={setLevel} allowDeselect={false} />
         </Group>
+        {kind === 'direction_head' && (
+          <Select label="Направление" data={[{ value: 'ssho', label: 'ССхО' }, { value: 'seo', label: 'СЭО' }]}
+            value={direction} onChange={setDirection} allowDeselect={false} />
+        )}
         <Group grow>
           <NumberInput label="С года" value={from} onChange={setFrom} min={1950} max={2100} />
           <NumberInput label="По год" value={to} onChange={setTo} min={1950} max={2100} />
