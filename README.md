@@ -49,16 +49,24 @@ Vite проксирует `/api`, `/admin` и `/media` на Django, поэтом
 иначе `seed_dev` сгенерирует случайные пароли и напечатает их в консоль.
 Повторный `seed_dev` сбрасывает этим пользователям пароли. На продакшене команда не запускается (`DEBUG=False`).
 
+Демо-данные для ручной проверки: `admin` становится командиром Штаба, `boec` — командиром «Викинга», добавляются два бойца и три мероприятия (идущее, предстоящее и ожидающее согласования). Повторный запуск ничего не дублирует.
+
+```powershell
+backend\.venv\Scripts\python backend\manage.py seed_dev --demo
+```
+
 ## Тесты и проверки
+
+Всё сразу (тесты, миграции, сборка, линтер), по одной строке на шаг:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+```
+
+Только тесты бэкенда (запускать из `backend`, из корня Django их не находит):
 
 ```powershell
 cd backend; .venv\Scripts\python manage.py test; cd ..
-```
-
-Запускать нужно из папки `backend`: из корня проекта Django тесты не находит.
-
-```powershell
-npm --prefix frontend run build
 ```
 
 ## API
