@@ -64,6 +64,7 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 - Тесты Django запускать **из `backend/`**, из корня Django их не находит.
 - Демо-данные для ручной проверки: `backend\.venv\Scripts\python backend\manage.py seed_dev --demo` (не писать разовые скрипты в shell).
+- Проверка с телефона: по Wi-Fi на `http://<IP компьютера>:8088` (Docker), см. docs/DEPLOY.md. Туннели (`scripts\tunnel.ps1`) у пользователя мешает клиент Happ (TUN): Cloudflare не подключается, SSH медленный. Сервер пока не куплен.
 - Серверы для браузера: `.claude/launch.json` (`backend` на 8000, `frontend` на 5173, Vite проксирует `/api`, `/admin`, `/media`).
 - В PowerShell-сессиях Claude `node` может не быть в PATH: `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
 

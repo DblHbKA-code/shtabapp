@@ -72,6 +72,35 @@ sh scripts/backup.sh
 gunzip -c backups/db_ДАТА.sql.gz | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
 ```
 
+## Проверка с телефона по Wi-Fi (основной способ, пока нет сервера)
+
+Телефон и компьютер в одной сети, приложение в Docker (`docker compose up -d`):
+
+1. Узнать адрес компьютера (`ipconfig`, например `192.168.0.56`) и добавить его в `.env`:
+   в `DJANGO_ALLOWED_HOSTS` и как `http://192.168.0.56:8088` в `DJANGO_CSRF_TRUSTED_ORIGINS`, затем `docker compose up -d`.
+2. Один раз разрешить порт (PowerShell от администратора):
+   `New-NetFirewallRule -DisplayName "Shtab test 8088" -Direction Inbound -Protocol TCP -LocalPort 8088 -Profile Private -Action Allow`
+3. На телефоне открыть `http://192.168.0.56:8088`.
+
+Это http, поэтому установка PWA и push по умолчанию не работают. На Android их можно включить:
+`chrome://flags/#unsafely-treat-insecure-origin-as-secure` → вписать адрес → Enabled → перезапустить Chrome.
+
+## Тестовый доступ из интернета (без сервера)
+
+Приложение можно временно открыть в интернет прямо с компьютера, с HTTPS (нужно для PWA и push):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\tunnel.ps1                  # через SSH (localhost.run)
+powershell -ExecutionPolicy Bypass -File scripts\tunnel.ps1 -Via cloudflare  # через Cloudflare quick tunnel
+```
+
+Скрипт поднимает Docker и печатает адрес вида `https://....lhr.life` (или `....trycloudflare.com`).
+Адрес меняется при каждом запуске; домены уже разрешены в `.env` (`DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`).
+Пока окно открыто, сайт доступен всем, у кого есть адрес, поэтому после проверки закрывайте его (Ctrl+C).
+
+Если туннель не подключается или работает медленно, проверьте VPN/прокси-клиенты (например, Happ в режиме TUN):
+они могут пускать трафик туннеля через свой сервер. Cloudflare требует исходящий TCP/UDP на порт 7844.
+
 ## Полезное
 
 ```sh
