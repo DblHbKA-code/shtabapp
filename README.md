@@ -165,6 +165,7 @@ cd backend; .venv\Scripts\python manage.py test; cd ..
 | POST | `/api/notifications/read/` | `{ids}` - отметить прочитанными, без ids - все |
 | GET | `/api/notifications/push/key/` | включён ли push и открытый VAPID-ключ |
 | POST, DELETE | `/api/notifications/push/subscription/` | подписать или отписать это устройство |
+| GET | `/api/assistant/` | приветствие, подсказки и ответы на кнопки Помощника Штаба |
 
 Уведомляем о новых мероприятиях, записи командиром, отмене, задачах; напоминания (мероприятие в ближайшие сутки,
 срок задачи завтра) рассылает `manage.py send_reminders` (в Docker - контейнер `scheduler`).

@@ -5,6 +5,7 @@ import { useDisclosure } from '@mantine/hooks'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth'
+import { AssistantFab } from './components/assistant'
 import { NotificationBell } from './components/NotificationBell'
 
 type NavItem = { to: string; label: string; exact: boolean }
@@ -131,6 +132,7 @@ export function Layout() {
 
       <AppShell.Main>
         <Outlet />
+        <AssistantFab />
       </AppShell.Main>
 
       <AppShell.Footer hiddenFrom="sm" p={0} component="nav" aria-label="Основная навигация"

@@ -1,4 +1,5 @@
-import { Anchor, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Badge, Box, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { AssistantHint } from '../components/assistant'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
@@ -65,6 +66,10 @@ export function HomePage() {
           </Badge>
         ))}
       </Group>
+
+      <Box mb="lg">
+        <AssistantHint />
+      </Box>
 
       {(pending.data?.count ?? 0) > 0 && (
         <Card withBorder mb="lg" component={Link} to="/events?tab=pending" bg="var(--mantine-color-yellow-light)">
