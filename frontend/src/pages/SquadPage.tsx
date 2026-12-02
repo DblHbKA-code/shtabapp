@@ -1,5 +1,5 @@
 import {
-  ActionIcon, Alert, Anchor, Avatar, Badge, Button, FileButton, Group, Loader, Menu, Select, Stack, Table, Text,
+  ActionIcon, Alert, Anchor, Avatar, Badge, Button, FileButton, Group, Menu, Select, Stack, Table, Text,
   Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { canManageSquad, useAuth } from '../auth'
+import { CardList, ListCard } from '../components/CardList'
 import { AddMemberModal } from '../components/AddMemberModal'
 import { AdjustPointsModal } from '../components/AdjustPointsModal'
 import { CredentialsModal } from '../components/CredentialsModal'
@@ -14,6 +15,7 @@ import { EditMemberModal } from '../components/EditMemberModal'
 import { TransferModal } from '../components/TransferModal'
 import { SemestersSection } from '../components/SemestersSection'
 import { SquadFormModal } from '../components/SquadFormModal'
+import { PageSkeleton, ListSkeleton } from '../components/Skeletons'
 import { POSITIONS, type Credentials, type Member, type Position, type Squad } from '../types'
 
 const POSITION_ORDER = Object.fromEntries(POSITIONS.map((p, i) => [p.value, i]))
@@ -86,9 +88,32 @@ export function SquadPage() {
     onError,
   })
 
-  if (squadQuery.isPending) return <Loader />
+  if (squadQuery.isPending) return <PageSkeleton rows={3} height={90} />
   if (squadQuery.error) return <Alert color="red">Отряд не найден</Alert>
   const squad = squadQuery.data
+
+  const memberMenu = (m: Member) => (
+    <Menu position="bottom-end">
+      <Menu.Target>
+        <ActionIcon variant="subtle" color="gray" size={44} aria-label={`Действия: ${m.full_name}`}>
+          ⋯
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={() => setEditingMember(m)}>Изменить анкету</Menu.Item>
+        {isLeadership && <Menu.Item onClick={() => setTransferring(m)}>Перевести в другой отряд</Menu.Item>}
+        <Menu.Item onClick={() => resetPassword.mutate(m)}>Сбросить пароль</Menu.Item>
+        <Menu.Item
+          color="red"
+          onClick={() => {
+            if (window.confirm(`Исключить ${m.full_name} из отряда?`)) exclude.mutate(m.id)
+          }}
+        >
+          Исключить из отряда
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  )
 
   const members = [...(membersQuery.data ?? [])].sort(
     (a, b) =>
@@ -98,7 +123,7 @@ export function SquadPage() {
 
   return (
     <>
-      <Anchor component={Link} to="/squads" size="sm">
+      <Anchor component={Link} to="/squads" size="sm" className="tap-link">
         ← Все отряды
       </Anchor>
       <Group justify="space-between" mt="xs" mb="md" align="flex-start">
@@ -153,10 +178,59 @@ export function SquadPage() {
       <Title order={4} mb="xs">
         Состав · {members.length}
       </Title>
-      {membersQuery.isPending && <Loader />}
+      {membersQuery.isPending && <ListSkeleton rows={4} height={72} />}
       {membersQuery.data && members.length === 0 && <Text c="dimmed">В отряде пока никого нет.</Text>}
       {members.length > 0 && (
-        <Table.ScrollContainer minWidth={manager ? 640 : 320}>
+        <CardList>
+          {members.map((m) => {
+            const isCommand = POSITIONS.find((p) => p.value === m.position)?.command
+            const editable = manager && (isLeadership || !isCommand) && m.user_id !== user?.id
+            return (
+              <ListCard key={m.id}>
+                <Group justify="space-between" wrap="nowrap" align="flex-start" gap="xs">
+                  <div style={{ minWidth: 0 }}>
+                    <Anchor component={Link} to={`/fighters/${m.user_id}`} fw={600} className="tap-link">
+                      {m.full_name}
+                    </Anchor>
+                    {/* у редактируемого должность видна в Select ниже, текстом не дублируем */}
+                    {(!editable || (manager && m.must_change_password)) && (
+                      <Text size="sm" c="dimmed">
+                        {editable ? '' : m.position_display}
+                        {manager && m.must_change_password ? `${editable ? '' : ' · '}ещё не входил` : ''}
+                      </Text>
+                    )}
+                    {manager && (
+                      <Text size="sm" c="dimmed">
+                        {[m.study_group, m.phone].filter(Boolean).join(' · ')}
+                      </Text>
+                    )}
+                    {manager && m.username && (
+                      <Text size="sm" ff="monospace">
+                        {m.username}
+                      </Text>
+                    )}
+                  </div>
+                  {editable && memberMenu(m)}
+                </Group>
+                {editable && (
+                  <Select
+                    mt="xs"
+                    aria-label={`Должность: ${m.full_name}`}
+                    data={POSITIONS.filter((p) => isLeadership || !p.command)}
+                    value={m.position}
+                    allowDeselect={false}
+                    onChange={(v) =>
+                      v && v !== m.position && changePosition.mutate({ id: m.id, position: v as Position })
+                    }
+                  />
+                )}
+              </ListCard>
+            )
+          })}
+        </CardList>
+      )}
+      {members.length > 0 && (
+        <Table.ScrollContainer minWidth={manager ? 640 : 320} visibleFrom="sm">
           <Table striped highlightOnHover verticalSpacing="xs">
             <Table.Thead>
               <Table.Tr>
@@ -213,30 +287,7 @@ export function SquadPage() {
                     {manager && <Table.Td>{m.phone || '-'}</Table.Td>}
                     {manager && (
                       <Table.Td>
-                        {editable && (
-                          <Menu position="bottom-end">
-                            <Menu.Target>
-                              <ActionIcon variant="subtle" color="gray" aria-label="Действия">
-                                ⋯
-                              </ActionIcon>
-                            </Menu.Target>
-                            <Menu.Dropdown>
-                              <Menu.Item onClick={() => setEditingMember(m)}>Изменить анкету</Menu.Item>
-                              {isLeadership && (
-                                <Menu.Item onClick={() => setTransferring(m)}>Перевести в другой отряд</Menu.Item>
-                              )}
-                              <Menu.Item onClick={() => resetPassword.mutate(m)}>Сбросить пароль</Menu.Item>
-                              <Menu.Item
-                                color="red"
-                                onClick={() => {
-                                  if (window.confirm(`Исключить ${m.full_name} из отряда?`)) exclude.mutate(m.id)
-                                }}
-                              >
-                                Исключить из отряда
-                              </Menu.Item>
-                            </Menu.Dropdown>
-                          </Menu>
-                        )}
+                        {editable && memberMenu(m)}
                       </Table.Td>
                     )}
                   </Table.Tr>

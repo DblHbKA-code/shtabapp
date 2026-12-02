@@ -1,7 +1,8 @@
-import { Alert, Button, Group, Modal, NumberInput, Select, SimpleGrid, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, NumberInput, Select, SimpleGrid, Stack, TextInput } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 import { POSITIONS, type Credentials, type Member, type Position } from '../types'
 
 const EMPTY = { last_name: '', first_name: '', middle_name: '', phone: '', faculty: '', study_group: '' }
@@ -61,8 +62,23 @@ export function AddMemberModal({
   const positions = POSITIONS.filter((p) => canAppointCommand || !p.command)
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Новый боец" size="lg">
-      <form onSubmit={onSubmit}>
+    <MobileModal
+      opened={opened}
+      onClose={onClose}
+      title="Новый боец"
+      size="lg"
+      onSubmit={onSubmit}
+      footer={
+        <>
+          <Button variant="default" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            Создать аккаунт
+          </Button>
+        </>
+      }
+    >
         <Stack>
           {mutation.error && (
             <Alert color="red">
@@ -87,16 +103,7 @@ export function AddMemberModal({
             onChange={(v) => v && setPosition(v as Position)}
             allowDeselect={false}
           />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              Отмена
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              Создать аккаунт
-            </Button>
-          </Group>
         </Stack>
-      </form>
-    </Modal>
+    </MobileModal>
   )
 }

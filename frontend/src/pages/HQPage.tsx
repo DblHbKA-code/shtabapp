@@ -1,5 +1,5 @@
 import {
-  ActionIcon, Alert, Button, Group, Loader, Modal, Select, Stack, Table, Text, TextInput, Title,
+  ActionIcon, Alert, Button, Group, Modal, Select, Stack, Table, Text, TextInput, Title,
 } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { CredentialsModal } from '../components/CredentialsModal'
+import { ListSkeleton } from '../components/Skeletons'
 import { HQ_ROLES, type Credentials, type HQPosition, type HQRole, type Paginated, type UserBrief } from '../types'
 
 const ROLE_ORDER = Object.fromEntries(HQ_ROLES.map((r, i) => [r.value, i]))
@@ -208,9 +209,18 @@ export function HQPage() {
           </Group>
         )}
       </Group>
-      {isPending && <Loader />}
+      {isPending && <ListSkeleton rows={4} height={44} />}
       {error && <Alert color="red">Не удалось загрузить состав Штаба</Alert>}
-      {data && positions.length === 0 && <Text c="dimmed">Должности в Штабе ещё не назначены.</Text>}
+      {data && positions.length === 0 && (
+        <Stack gap="xs" align="flex-start">
+          <Text c="dimmed">Должности в Штабе ещё не назначены.</Text>
+          {isLeadership && (
+            <Button variant="light" onClick={() => setAdding(true)}>
+              Назначить первого
+            </Button>
+          )}
+        </Stack>
+      )}
       {positions.length > 0 && (
         <Table.ScrollContainer minWidth={420}>
           <Table striped>

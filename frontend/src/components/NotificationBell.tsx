@@ -57,10 +57,10 @@ export function NotificationBell() {
   }
 
   return (
-    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={340} shadow="md">
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width="min(340px, calc(100vw - 16px))" shadow="md">
       <Popover.Target>
         <Indicator label={unread > 9 ? '9+' : unread} size={16} disabled={unread === 0} color="red" offset={4}>
-          <ActionIcon variant="subtle" color="gray" size="lg" aria-label={`Уведомления, непрочитанных: ${unread}`}
+          <ActionIcon variant="subtle" color="gray" size={44} aria-label={`Уведомления, непрочитанных: ${unread}`}
             onClick={() => setOpened((o) => !o)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

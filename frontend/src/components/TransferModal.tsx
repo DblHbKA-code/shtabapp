@@ -1,7 +1,8 @@
-import { Alert, Button, Group, Modal, Select, Stack, Text } from '@mantine/core'
+import { Alert, Button, Select, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 import { POSITIONS, type Member, type Paginated, type Position, type Squad } from '../types'
 
 /** Перевод бойца в другой отряд (руководство Штаба). Прежнее членство остаётся в истории. */
@@ -50,7 +51,21 @@ function TransferForm({
     .map((s) => ({ value: String(s.id), label: s.name }))
 
   return (
-    <Modal opened onClose={onClose} title={`Перевод: ${member.full_name}`}>
+    <MobileModal
+      opened
+      onClose={onClose}
+      title={`Перевод: ${member.full_name}`}
+      footer={
+        <>
+          <Button variant="default" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button disabled={!squad} loading={mutation.isPending} onClick={() => mutation.mutate()}>
+            Перевести
+          </Button>
+        </>
+      }
+    >
       <Stack>
         <Text size="sm" c="dimmed">
           Прежнее членство сохранится в истории с датой выбытия, баллы и значки остаются у бойца.
@@ -66,15 +81,7 @@ function TransferForm({
           onChange={(v) => v && setPosition(v as Position)}
           allowDeselect={false}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            Отмена
-          </Button>
-          <Button disabled={!squad} loading={mutation.isPending} onClick={() => mutation.mutate()}>
-            Перевести
-          </Button>
-        </Group>
       </Stack>
-    </Modal>
+    </MobileModal>
   )
 }

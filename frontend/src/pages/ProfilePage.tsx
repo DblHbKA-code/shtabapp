@@ -1,5 +1,5 @@
 import {
-  ActionIcon, Alert, Anchor, Badge, Button, Card, Group, List, Loader, Modal, NumberInput, Paper, Progress,
+  ActionIcon, Alert, Anchor, Badge, Button, Card, Collapse, Group, List, Modal, NumberInput, Paper, Progress,
   SegmentedControl, Select, SimpleGrid, Stack, Text, Title, Tooltip,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -10,6 +10,8 @@ import { useAuth } from '../auth'
 import { AdjustPointsModal } from '../components/AdjustPointsModal'
 import { BadgeIcon } from '../components/BadgeIcon'
 import { Jacket } from '../components/Jacket'
+import { useIsMobile } from '../components/MobileModal'
+import { PageSkeleton } from '../components/Skeletons'
 import { Nick } from '../components/Nick'
 import { formatDate } from '../format'
 import { isDarkBackground, profileCardStyle } from '../lookStyles'
@@ -110,6 +112,9 @@ export function ProfilePage() {
   const [adjusting, setAdjusting] = useState(false)
   const [awarding, setAwarding] = useState(false)
   const [side, setSide] = useState<'front' | 'back'>('front')
+  const mobile = useIsMobile()
+  // достижения: на телефоне по умолчанию свёрнуты, пока человек сам не выбрал
+  const [achOpen, setAchOpen] = useState<boolean | null>(null)
   const key = id ?? 'me'
   const query = useQuery({
     queryKey: ['profile', key],
@@ -120,7 +125,7 @@ export function ProfilePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
   })
 
-  if (query.isPending) return <Loader />
+  if (query.isPending) return <PageSkeleton rows={4} height={120} />
   if (query.error) return <Alert color="red">Профиль не найден</Alert>
   const p = query.data
   const isSelf = p.user.id === user?.id
@@ -291,9 +296,20 @@ export function ProfilePage() {
         </Paper>
       </SimpleGrid>
 
-      <Title order={4} mt="lg" mb="xs">
-        Достижения · {achieved} из {p.achievements.length}
-      </Title>
+      <Group justify="space-between" mt="lg" mb="xs" wrap="nowrap">
+        <Title order={4}>
+          Достижения · {achieved} из {p.achievements.length}
+        </Title>
+        <Button
+          variant="subtle"
+          color="gray"
+          aria-expanded={achOpen ?? !mobile}
+          onClick={() => setAchOpen(!(achOpen ?? !mobile))}
+        >
+          {achOpen ?? !mobile ? 'Свернуть' : 'Показать'}
+        </Button>
+      </Group>
+      <Collapse expanded={achOpen ?? !mobile}>
       <SimpleGrid cols={{ base: 2, sm: 3, md: 5 }}>
         {p.achievements.map((a) => (
           <Card key={a.id} withBorder padding="sm" style={{ opacity: a.achieved ? 1 : 0.55 }}>
@@ -313,11 +329,12 @@ export function ProfilePage() {
           </Card>
         ))}
       </SimpleGrid>
+      </Collapse>
 
       <Group justify="space-between" mt="xl" mb="xs">
         <Title order={4}>Значки мероприятий · {p.badges.length}</Title>
         {isSelf && p.badges.length > 0 && (
-          <Anchor component={Link} to="/looks#badges" size="sm">
+          <Anchor component={Link} to="/looks#badges" size="sm" className="tap-link">
             Выбрать, какие носить
           </Anchor>
         )}

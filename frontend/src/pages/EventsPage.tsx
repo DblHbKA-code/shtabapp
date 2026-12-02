@@ -1,9 +1,11 @@
-import { Alert, Button, Group, Loader, Select, SimpleGrid, Tabs, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Select, SimpleGrid, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { EventCard } from '../components/EventCard'
+import { Fab } from '../components/BottomBar'
+import { ListSkeleton } from '../components/Skeletons'
 import type { Paginated, ShtabEvent, Sphere } from '../types'
 
 type Tab = 'upcoming' | 'past' | 'mine' | 'pending'
@@ -48,14 +50,14 @@ export function EventsPage() {
       <Group justify="space-between" mb="md">
         <Title order={2}>Мероприятия</Title>
         {canCreate && (
-          <Button component={Link} to="/events/new">
+          <Button component={Link} to="/events/new" visibleFrom="sm">
             Новое мероприятие
           </Button>
         )}
       </Group>
 
       <Tabs value={tab} onChange={(v) => setParam('tab', v === 'upcoming' ? null : v)} mb="md">
-        <Tabs.List>
+        <Tabs.List style={{ flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
           <Tabs.Tab value="upcoming">Предстоящие</Tabs.Tab>
           <Tabs.Tab value="mine">Мои</Tabs.Tab>
           <Tabs.Tab value="past">Прошедшие</Tabs.Tab>
@@ -73,9 +75,10 @@ export function EventsPage() {
         mb="md"
       />
 
-      {events.isPending && <Loader />}
+      {events.isPending && <ListSkeleton rows={3} height={110} />}
       {events.error && <Alert color="red">Не удалось загрузить мероприятия</Alert>}
       {events.data && events.data.results.length === 0 && (
+        <Stack gap="xs" align="flex-start">
         <Text c="dimmed">
           {tab === 'mine'
             ? 'Вы пока никуда не записаны.'
@@ -83,10 +86,28 @@ export function EventsPage() {
               ? 'Нет мероприятий, ожидающих согласования.'
               : 'Мероприятий нет.'}
         </Text>
+        {tab === 'mine' && (
+          <Button variant="light" onClick={() => setParam('tab', null)}>
+            Посмотреть предстоящие
+          </Button>
+        )}
+        {tab === 'upcoming' && canCreate && (
+          <Button variant="light" component={Link} to="/events/new">
+            Создать мероприятие
+          </Button>
+        )}
+        </Stack>
       )}
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
         {events.data?.results.map((e) => <EventCard key={e.id} event={e} />)}
       </SimpleGrid>
+      {canCreate && (
+        <Fab>
+          <Button component={Link} to="/events/new" size="md" radius="xl" style={{ boxShadow: 'var(--mantine-shadow-md)' }}>
+            Новое мероприятие
+          </Button>
+        </Fab>
+      )}
     </>
   )
 }

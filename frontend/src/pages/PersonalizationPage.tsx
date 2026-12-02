@@ -1,12 +1,14 @@
 import {
-  Alert, Badge, Button, Card, Checkbox, Group, Loader, Paper, SimpleGrid, Stack, Text, Title,
+  Alert, Badge, Button, Card, Checkbox, Group, Paper, SimpleGrid, Stack, Tabs, Text, Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, ApiError } from '../api'
 import { BadgeIcon } from '../components/BadgeIcon'
 import { Jacket } from '../components/Jacket'
+import { useIsMobile } from '../components/MobileModal'
 import { Nick } from '../components/Nick'
+import { PageSkeleton } from '../components/Skeletons'
 import { BACKGROUNDS, FRAMES, profileCardStyle, RAINBOW_TEXT } from '../lookStyles'
 import type { CosmeticItem, PersonalizationState, Profile } from '../types'
 
@@ -20,6 +22,13 @@ const SECTIONS: { kind: string; title: string; hint?: string }[] = [
   { kind: 'background', title: 'Фон профиля' },
   { kind: 'frame', title: 'Рамка профиля' },
   { kind: 'badge_slots', title: 'Места для значков', hint: 'Сколько значков мероприятий помещается на куртке.' },
+]
+
+/** Категории оформления: на телефоне показываются вкладками, на десктопе все подряд. */
+const GROUPS = [
+  { value: 'jacket', label: 'Куртка', kinds: ['jacket_color', 'wear', 'badge_slots'] },
+  { value: 'name', label: 'Имя', kinds: ['nick_color', 'prefix', 'suffix', 'title'] },
+  { value: 'profile', label: 'Профиль', kinds: ['background', 'frame'] },
 ]
 
 /** Маленький образец элемента: цвет, фон, рамка или текст. */
@@ -47,6 +56,8 @@ function Swatch({ item }: { item: CosmeticItem }) {
 export function PersonalizationPage() {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
+  const mobile = useIsMobile()
+  const [groupValue, setGroupValue] = useState('jacket')
   const state = useQuery({ queryKey: ['looks'], queryFn: () => api<PersonalizationState>('/game/looks/') })
   const profile = useQuery({ queryKey: ['profile', 'me'], queryFn: () => api<Profile>('/game/profile/me/') })
 
@@ -63,7 +74,7 @@ export function PersonalizationPage() {
     onError,
   })
 
-  if (state.isPending || profile.isPending) return <Loader />
+  if (state.isPending || profile.isPending) return <PageSkeleton rows={3} height={140} />
   if (state.error || profile.error) return <Alert color="red">Не удалось загрузить персонализацию</Alert>
   const s = state.data
   // предпросмотр: профиль с текущим оформлением
@@ -99,7 +110,18 @@ export function PersonalizationPage() {
         <BadgeLayout profile={preview} slots={s.badge_slots} onSaved={onDone} onError={onError} />
       </SimpleGrid>
 
-      {SECTIONS.map((section) => {
+      {mobile && (
+        <Tabs value={groupValue} onChange={(v) => v && setGroupValue(v)} mb="xs">
+          <Tabs.List grow>
+            {GROUPS.map((g) => (
+              <Tabs.Tab key={g.value} value={g.value}>
+                {g.label}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs>
+      )}
+      {(mobile ? SECTIONS.filter((x) => GROUPS.find((g) => g.value === groupValue)!.kinds.includes(x.kind)) : SECTIONS).map((section) => {
         const items = s.catalog.filter((c) => c.kind === section.kind)
         if (!items.length) return null
         const equipped = items.find((i) => i.equipped)

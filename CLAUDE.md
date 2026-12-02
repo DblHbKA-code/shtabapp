@@ -8,6 +8,7 @@ PWA Штаба студенческих отрядов КубГАУ: Django + DR
 - **Решения пользователя и их причины** (права, отчёты, геймификация, бойцовка по Положению РСО, что убрано): `docs/DECISIONS.md`.
   Читать перед правкой этих областей; убранное не возвращать без просьбы.
 - API - раздел «API» в `README.md`; ТЗ - `docs/TZ.md`; запуск и сервер - `docs/DEPLOY.md`; админка - `docs/ADMIN.md`.
+- Правка фронтенда ради телефона: навык `mobile-web-dev` (как делать и измерять), `mobile-design` (принципы); агенты `mobile-designer` и `mobile-web-developer` в `.claude/agents/`.
 - Одно место на каждое правило: баллы, значки, баланс - `gamification/scoring.py`; права - `permissions.py` в `org/`, `events/`, `reports/`.
   Фронтенд берёт права из `/api/auth/me/` и `event.permissions`, бэкенд проверяет всё сам.
 

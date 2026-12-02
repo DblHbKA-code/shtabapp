@@ -1,6 +1,7 @@
-import { Alert, Button, CopyButton, Group, Modal, Stack, Table, Text } from '@mantine/core'
+import { Alert, Button, CopyButton, Paper, Stack, Table, Text } from '@mantine/core'
 import { saveBlob } from '../api'
 import type { Credentials } from '../types'
+import { MobileModal } from './MobileModal'
 
 /** CSV с BOM: Excel открывает кириллицу без «кракозябр». */
 function downloadCsv(items: Credentials[]) {
@@ -29,14 +30,49 @@ export function CredentialsModal({
   title?: string
 }) {
   return (
-    <Modal opened={Boolean(items?.length)} onClose={onClose} title={title} size="lg">
+    <MobileModal
+      opened={Boolean(items?.length)}
+      onClose={onClose}
+      title={title}
+      size="lg"
+      footer={
+        items && (
+          <>
+            <CopyButton value={credentialsText(items)}>
+              {({ copied, copy }) => (
+                <Button variant="light" onClick={copy}>
+                  {copied ? 'Скопировано' : 'Скопировать'}
+                </Button>
+              )}
+            </CopyButton>
+            <Button variant="light" onClick={() => downloadCsv(items)}>
+              Скачать для Excel
+            </Button>
+            <Button onClick={onClose}>Готово</Button>
+          </>
+        )
+      }
+    >
       {items && (
         <Stack>
           <Alert color="yellow">
             Пароли показываются только сейчас. Передайте их лично. При первом входе система
             попросит сменить пароль.
           </Alert>
-          <Table.ScrollContainer minWidth={420}>
+          <Stack gap="xs" hiddenFrom="sm">
+            {items.map((c) => (
+              <Paper key={c.username} withBorder p="sm">
+                <Text fw={600}>{c.full_name}</Text>
+                <Text size="sm">
+                  Логин: <Text span ff="monospace">{c.username}</Text>
+                </Text>
+                <Text size="sm">
+                  Пароль: <Text span ff="monospace">{c.password}</Text>
+                </Text>
+              </Paper>
+            ))}
+          </Stack>
+          <Table.ScrollContainer minWidth={420} visibleFrom="sm">
             <Table striped>
               <Table.Thead>
                 <Table.Tr>
@@ -60,21 +96,8 @@ export function CredentialsModal({
               </Table.Tbody>
             </Table>
           </Table.ScrollContainer>
-          <Group justify="flex-end">
-            <CopyButton value={credentialsText(items)}>
-              {({ copied, copy }) => (
-                <Button variant="light" onClick={copy}>
-                  {copied ? 'Скопировано' : 'Скопировать'}
-                </Button>
-              )}
-            </CopyButton>
-            <Button variant="light" onClick={() => downloadCsv(items)}>
-              Скачать для Excel
-            </Button>
-            <Button onClick={onClose}>Готово</Button>
-          </Group>
         </Stack>
       )}
-    </Modal>
+    </MobileModal>
   )
 }

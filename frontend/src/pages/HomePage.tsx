@@ -1,10 +1,11 @@
-import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { EventCard } from '../components/EventCard'
 import { InstallBanner } from '../components/InstallBanner'
+import { ListSkeleton } from '../components/Skeletons'
 import { formatDate } from '../format'
 import type { EventTask, Paginated, ReportRow, ShtabEvent } from '../types'
 
@@ -115,13 +116,15 @@ export function HomePage() {
       <Title order={4} mb="xs">
         Куда я записан
       </Title>
-      {mine.length === 0 ? (
-        <Text c="dimmed" mb="lg">
-          Пока никуда.{' '}
-          <Anchor component={Link} to="/events">
+      {myEvents.isPending ? (
+        <ListSkeleton rows={2} height={110} />
+      ) : mine.length === 0 ? (
+        <Stack gap="xs" align="flex-start" mb="lg">
+          <Text c="dimmed">Вы пока никуда не записаны.</Text>
+          <Button variant="light" component={Link} to="/events">
             Посмотреть мероприятия
-          </Anchor>
-        </Text>
+          </Button>
+        </Stack>
       ) : (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} mb="lg">
           {mine.map((e) => (
@@ -130,11 +133,12 @@ export function HomePage() {
         </SimpleGrid>
       )}
 
+      {upcoming.isPending && <ListSkeleton rows={2} height={110} />}
       {others.length > 0 && (
         <>
           <Group justify="space-between" mb="xs">
             <Title order={4}>Ближайшие мероприятия</Title>
-            <Anchor component={Link} to="/events" size="sm">
+            <Anchor component={Link} to="/events" size="sm" className="tap-link">
               Все
             </Anchor>
           </Group>

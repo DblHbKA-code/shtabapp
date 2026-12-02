@@ -1,7 +1,8 @@
-import { Alert, Button, Group, Modal, NumberInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
+import { Alert, Button, NumberInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 import { DIRECTIONS, type Direction, type Squad } from '../types'
 
 /** Создание (squad = null) или редактирование отряда. */
@@ -14,12 +15,8 @@ export function SquadFormModal({
   opened: boolean
   onClose: () => void
 }) {
-  return (
-    <Modal opened={opened} onClose={onClose} title={squad ? 'Редактировать отряд' : 'Новый отряд'}>
-      {/* Форма монтируется заново при каждом открытии и берёт значения из squad */}
-      <SquadForm squad={squad} onClose={onClose} />
-    </Modal>
-  )
+  // Форма монтируется заново при каждом открытии и берёт значения из squad
+  return opened ? <SquadForm squad={squad} onClose={onClose} /> : null
 }
 
 function SquadForm({ squad, onClose }: { squad: Squad | null; onClose: () => void }) {
@@ -48,7 +45,22 @@ function SquadForm({ squad, onClose }: { squad: Squad | null; onClose: () => voi
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <MobileModal
+      opened
+      onClose={onClose}
+      title={squad ? 'Редактировать отряд' : 'Новый отряд'}
+      onSubmit={onSubmit}
+      footer={
+        <>
+          <Button variant="default" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            Сохранить
+          </Button>
+        </>
+      }
+    >
       <Stack>
         {mutation.error && (
           <Alert color="red">
@@ -71,15 +83,7 @@ function SquadForm({ squad, onClose }: { squad: Squad | null; onClose: () => voi
           value={description}
           onChange={(e) => setDescription(e.currentTarget.value)}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            Отмена
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            Сохранить
-          </Button>
-        </Group>
       </Stack>
-    </form>
+    </MobileModal>
   )
 }

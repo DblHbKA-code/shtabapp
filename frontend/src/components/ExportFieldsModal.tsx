@@ -1,7 +1,8 @@
-import { Alert, Button, Checkbox, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Alert, Button, Checkbox, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { apiDownload, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 
 /** Столбцы таблицы участников в Excel - в том же порядке, что на бэкенде. */
 const FIELDS = [
@@ -70,7 +71,24 @@ export function ExportFieldsModal({
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Выгрузка в Excel">
+    <MobileModal
+      opened={opened}
+      onClose={onClose}
+      title="Выгрузка в Excel"
+      footer={
+        <>
+          <Button variant="subtle" color="gray" onClick={() => setFields(DEFAULTS[kind])}>
+            По умолчанию
+          </Button>
+          <Button variant="default" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button disabled={fields.length === 0 || !path} loading={download.isPending} onClick={() => download.mutate()}>
+            Скачать
+          </Button>
+        </>
+      }
+    >
       <Stack>
         <Text size="sm" c="dimmed">
           Столбцы таблицы участников. Выбор запоминается.
@@ -86,20 +104,7 @@ export function ExportFieldsModal({
         {download.error && (
           <Alert color="red">{download.error instanceof ApiError ? download.error.message : 'Не удалось выгрузить'}</Alert>
         )}
-        <Group justify="space-between">
-          <Button variant="subtle" color="gray" onClick={() => setFields(DEFAULTS[kind])}>
-            По умолчанию
-          </Button>
-          <Group gap="xs">
-            <Button variant="default" onClick={onClose}>
-              Отмена
-            </Button>
-            <Button disabled={fields.length === 0 || !path} loading={download.isPending} onClick={() => download.mutate()}>
-              Скачать
-            </Button>
-          </Group>
-        </Group>
       </Stack>
-    </Modal>
+    </MobileModal>
   )
 }

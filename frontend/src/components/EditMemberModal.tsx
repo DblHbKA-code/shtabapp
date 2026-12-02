@@ -1,8 +1,9 @@
-import { Alert, Button, Group, Modal, NumberInput, SimpleGrid, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, NumberInput, SimpleGrid, Stack, TextInput } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
 import type { Member } from '../types'
+import { MobileModal } from './MobileModal'
 
 /** Правка анкеты бойца. Форма монтируется по key, чтобы поля брались из актуальных данных. */
 export function EditMemberModal({ member, onClose }: { member: Member | null; onClose: () => void }) {
@@ -48,8 +49,23 @@ function EditForm({ member, onClose }: { member: Member; onClose: () => void }) 
   }
 
   return (
-    <Modal opened onClose={onClose} title={`Анкета: ${member.full_name}`} size="lg">
-      <form onSubmit={onSubmit}>
+    <MobileModal
+      opened
+      onClose={onClose}
+      title={`Анкета: ${member.full_name}`}
+      size="lg"
+      onSubmit={onSubmit}
+      footer={
+        <>
+          <Button variant="default" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            Сохранить
+          </Button>
+        </>
+      }
+    >
         <Stack>
           {mutation.error && (
             <Alert color="red">{mutation.error instanceof ApiError ? mutation.error.message : 'Ошибка'}</Alert>
@@ -65,16 +81,7 @@ function EditForm({ member, onClose }: { member: Member; onClose: () => void }) 
             <TextInput label="Группа" {...field('study_group')} />
             <NumberInput label="Курс" min={1} max={6} value={course} onChange={setCourse} />
           </SimpleGrid>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              Отмена
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              Сохранить
-            </Button>
-          </Group>
         </Stack>
-      </form>
-    </Modal>
+    </MobileModal>
   )
 }

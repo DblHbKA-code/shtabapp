@@ -1,7 +1,8 @@
-import { Alert, Button, Checkbox, Group, Loader, Modal, ScrollArea, Select, Stack, Text } from '@mantine/core'
+import { Alert, Button, Checkbox, Loader, ScrollArea, Select, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 import type { Member, Paginated, Participation, Squad } from '../types'
 
 /** Командный состав заявляет бойцов своего отряда. */
@@ -58,7 +59,21 @@ export function AddParticipantsModal({
   const allSelected = available.length > 0 && selected.length === available.length
 
   return (
-    <Modal opened={opened} onClose={close} title="Заявить бойцов">
+    <MobileModal
+      opened={opened}
+      onClose={close}
+      title="Заявить бойцов"
+      footer={
+        <>
+          <Button variant="default" onClick={close}>
+            Отмена
+          </Button>
+          <Button disabled={selected.length === 0} loading={mutation.isPending} onClick={() => mutation.mutate()}>
+            Заявить{selected.length ? ` (${selected.length})` : ''}
+          </Button>
+        </>
+      }
+    >
       <Stack>
         {squadIds.length > 1 && (
           <Select
@@ -107,15 +122,7 @@ export function AddParticipantsModal({
             </ScrollArea.Autosize>
           </>
         )}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={close}>
-            Отмена
-          </Button>
-          <Button disabled={selected.length === 0} loading={mutation.isPending} onClick={() => mutation.mutate()}>
-            Заявить{selected.length ? ` (${selected.length})` : ''}
-          </Button>
-        </Group>
       </Stack>
-    </Modal>
+    </MobileModal>
   )
 }

@@ -1,7 +1,8 @@
-import { Alert, Button, Group, Modal, NumberInput, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, NumberInput, Stack, TextInput } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, ApiError } from '../api'
+import { MobileModal } from './MobileModal'
 
 /** Начисление или списание баллов бойцу или отряду (руководство Штаба). */
 export function AdjustPointsModal({
@@ -30,14 +31,12 @@ export function AdjustPointsModal({
     },
   })
   return (
-    <Modal opened={opened} onClose={onClose} title={`Баллы: ${target.name}`}>
-      <Stack>
-        {mutation.error && (
-          <Alert color="red">{mutation.error instanceof ApiError ? mutation.error.message : 'Ошибка'}</Alert>
-        )}
-        <NumberInput label="Сколько" description="Отрицательное число - списание" value={amount} onChange={setAmount} />
-        <TextInput label="За что" required value={comment} onChange={(e) => setComment(e.currentTarget.value)} />
-        <Group justify="flex-end">
+    <MobileModal
+      opened={opened}
+      onClose={onClose}
+      title={`Баллы: ${target.name}`}
+      footer={
+        <>
           <Button variant="default" onClick={onClose}>
             Отмена
           </Button>
@@ -48,8 +47,16 @@ export function AdjustPointsModal({
           >
             {Number(amount) < 0 ? 'Списать' : 'Начислить'}
           </Button>
-        </Group>
+        </>
+      }
+    >
+      <Stack>
+        {mutation.error && (
+          <Alert color="red">{mutation.error instanceof ApiError ? mutation.error.message : 'Ошибка'}</Alert>
+        )}
+        <NumberInput label="Сколько" description="Отрицательное число - списание" value={amount} onChange={setAmount} />
+        <TextInput label="За что" required value={comment} onChange={(e) => setComment(e.currentTarget.value)} />
       </Stack>
-    </Modal>
+    </MobileModal>
   )
 }

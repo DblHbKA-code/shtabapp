@@ -1,10 +1,11 @@
-import { Alert, Badge, Button, Card, Group, Loader, SimpleGrid, Text, Title } from '@mantine/core'
+import { Alert, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { SquadFormModal } from '../components/SquadFormModal'
+import { ListSkeleton } from '../components/Skeletons'
 import type { Paginated, Squad } from '../types'
 
 export function SquadsPage() {
@@ -24,10 +25,17 @@ export function SquadsPage() {
         )}
       </Group>
 
-      {isPending && <Loader />}
+      {isPending && <ListSkeleton rows={3} height={120} />}
       {error && <Alert color="red">Не удалось загрузить отряды</Alert>}
       {data && data.results.length === 0 && (
-        <Text c="dimmed">Отрядов пока нет.</Text>
+        <Stack gap="xs" align="flex-start">
+          <Text c="dimmed">Отрядов пока нет.</Text>
+          {user?.permissions.is_hq_leadership && (
+            <Button variant="light" onClick={() => setCreating(true)}>
+              Создать отряд
+            </Button>
+          )}
+        </Stack>
       )}
 
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>

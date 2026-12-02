@@ -1,5 +1,5 @@
 import {
-  Alert, Anchor, Badge, Button, Checkbox, Group, Loader, Paper, Progress, Select, SimpleGrid, Stack,
+  Alert, Anchor, Badge, Button, Checkbox, Group, Paper, Progress, Select, SimpleGrid, Stack,
   Table, Tabs, Text, TextInput, Title,
 } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
@@ -7,7 +7,9 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { CardList, ListCard } from '../components/CardList'
 import { ExportFieldsModal } from '../components/ExportFieldsModal'
+import { PageSkeleton, ListSkeleton } from '../components/Skeletons'
 import { formatDate } from '../format'
 import {
   REPORT_STATUS_COLORS, type Dashboard, type Paginated, type ReportRow, type Sphere, type Squad,
@@ -176,7 +178,7 @@ function DashboardView({ qs }: { qs: string }) {
     queryKey: ['reports', 'dashboard', qs],
     queryFn: () => api<Dashboard>(`/reports/dashboard/?${qs}`),
   })
-  if (query.isPending) return <Loader />
+  if (query.isPending) return <PageSkeleton rows={3} height={90} />
   if (query.error) {
     return <Alert color="red">{query.error instanceof ApiError ? query.error.message : 'Ошибка'}</Alert>
   }
@@ -207,7 +209,7 @@ function DashboardView({ qs }: { qs: string }) {
           <Alert color="red" title={`Просрочено: ${d.overdue.length}`} mt="sm">
             <Stack gap={2}>
               {d.overdue.map((o) => (
-                <Anchor key={o.event_id} component={Link} to={`/events/${o.event_id}`} size="sm">
+                <Anchor key={o.event_id} component={Link} to={`/events/${o.event_id}`} size="sm" className="tap-link">
                   {o.title} · {o.organizer_name} · {formatDate(o.starts_at)}
                 </Anchor>
               ))}
@@ -268,7 +270,25 @@ function DashboardView({ qs }: { qs: string }) {
         <Title order={4} mb="xs">
           По отрядам
         </Title>
-        <Table.ScrollContainer minWidth={560}>
+        <CardList>
+          {d.by_squad.map((s) => (
+            <ListCard key={s.squad_id}>
+              <Anchor component={Link} to={`/squads/${s.squad_id}`} fw={600} className="tap-link">
+                {s.squad}
+              </Anchor>
+              <Text size="sm" c="dimmed">
+                Бойцов: {s.members} · активных: {s.active_members}
+                {s.members > 0 ? ` (${Math.round((s.active_members / s.members) * 100)}%)` : ''} · организовал:{' '}
+                {s.organized_events}
+              </Text>
+              <Group gap="xs" wrap="nowrap" mt={4}>
+                <Progress value={(s.attendances / maxSquad) * 100} size="sm" style={{ flex: 1 }} />
+                <Text size="sm">{s.attendances}</Text>
+              </Group>
+            </ListCard>
+          ))}
+        </CardList>
+        <Table.ScrollContainer minWidth={560} visibleFrom="sm">
           <Table striped verticalSpacing={6}>
             <Table.Thead>
               <Table.Tr>
@@ -351,13 +371,55 @@ function ReportsList({ qs, state, onState }: { qs: string; state: string; onStat
         opened={exportPath !== null}
         onClose={() => setExportPath(null)}
       />
-      {query.isPending && <Loader />}
+      {query.isPending && <ListSkeleton rows={4} height={72} />}
       {query.error && (
         <Alert color="red">{query.error instanceof ApiError ? query.error.message : 'Ошибка'}</Alert>
       )}
       {query.data && rows.length === 0 && <Text c="dimmed">Нет проведённых мероприятий по этим условиям.</Text>}
       {rows.length > 0 && (
-        <Table.ScrollContainer minWidth={640}>
+        <CardList>
+          {rows.map((r) => (
+            <ListCard key={r.event_id}>
+              <Group wrap="nowrap" align="flex-start" gap="xs">
+                <Checkbox
+                  mt={2}
+                  aria-label={`Выбрать: ${r.title}`}
+                  checked={selected.includes(r.event_id)}
+                  onChange={(e) => {
+                    const checked = e.currentTarget.checked
+                    setSelected((s) => (checked ? [...s, r.event_id] : s.filter((x) => x !== r.event_id)))
+                  }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Anchor component={Link} to={`/events/${r.event_id}`} fw={600} className="tap-link">
+                    {r.title}
+                  </Anchor>
+                  <Text size="sm" c="dimmed">
+                    {formatDate(r.starts_at)} · {r.sphere_name}
+                  </Text>
+                  <Text size="sm" c="dimmed">
+                    {r.organizer_name} · были: {r.attended_count}
+                  </Text>
+                  <Group gap={4} mt={4}>
+                    <Badge color={REPORT_STATUS_COLORS[r.report.status]} variant="light">
+                      {r.report.status_display}
+                    </Badge>
+                    {r.report.overdue && <Badge color="red">просрочен</Badge>}
+                  </Group>
+                </div>
+              </Group>
+            </ListCard>
+          ))}
+          <Checkbox
+            label="Выбрать все"
+            checked={allSelected}
+            indeterminate={selected.length > 0 && !allSelected}
+            onChange={() => setSelected(allSelected ? [] : rows.map((r) => r.event_id))}
+          />
+        </CardList>
+      )}
+      {rows.length > 0 && (
+        <Table.ScrollContainer minWidth={640} visibleFrom="sm">
           <Table striped highlightOnHover verticalSpacing={6}>
             <Table.Thead>
               <Table.Tr>

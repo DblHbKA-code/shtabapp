@@ -1,9 +1,11 @@
-import { Alert, Anchor, Avatar, Group, Loader, SegmentedControl, Select, Table, Tabs, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Avatar, Group, SegmentedControl, Select, Table, Tabs, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { CardList, ListCard } from '../components/CardList'
 import { Nick } from '../components/Nick'
+import { ListSkeleton } from '../components/Skeletons'
 import type { FighterRow, Paginated, Squad, SquadRow } from '../types'
 
 const MEDALS = ['🥇', '🥈', '🥉']
@@ -73,10 +75,35 @@ export function RatingPage() {
 
       {tab === 'fighters' ? (
         <>
-          {fighters.isPending && <Loader />}
+          {fighters.isPending && <ListSkeleton rows={6} height={72} />}
           {fighters.error && <Alert color="red">Не удалось загрузить рейтинг</Alert>}
           {fighters.data && (
-            <Table.ScrollContainer minWidth={420}>
+            <CardList>
+              {fighters.data.results.map((r) => (
+                <ListCard key={r.user_id} bg={r.user_id === user?.id ? 'var(--mantine-color-red-light)' : undefined}>
+                  <Group wrap="nowrap" gap="sm" align="center">
+                    <Text fw={700} w={32} ta="center">
+                      {place(r.rank)}
+                    </Text>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Anchor component={Link} to={`/fighters/${r.user_id}`} size="sm" underline="hover" className="tap-link">
+                        <Nick name={r.full_name} nick={r.nick} />
+                      </Anchor>
+                      <Text size="xs" c="dimmed">
+                        {r.position_display} · {r.squad_name}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        Мероприятий: {r.attended}
+                      </Text>
+                    </div>
+                    <Text fw={700}>{r.points}</Text>
+                  </Group>
+                </ListCard>
+              ))}
+            </CardList>
+          )}
+          {fighters.data && (
+            <Table.ScrollContainer minWidth={420} visibleFrom="sm">
               <Table striped highlightOnHover verticalSpacing={6}>
                 <Table.Thead>
                   <Table.Tr>
@@ -114,10 +141,35 @@ export function RatingPage() {
         </>
       ) : (
         <>
-          {squadRating.isPending && <Loader />}
+          {squadRating.isPending && <ListSkeleton rows={5} height={72} />}
           {squadRating.error && <Alert color="red">Не удалось загрузить рейтинг</Alert>}
           {squadRating.data && (
-            <Table.ScrollContainer minWidth={420}>
+            <CardList>
+              {squadRating.data.results.map((r) => (
+                <ListCard key={r.squad_id}>
+                  <Group wrap="nowrap" gap="sm" align="center">
+                    <Text fw={700} w={32} ta="center">
+                      {place(r.rank)}
+                    </Text>
+                    <Avatar src={r.emblem} size="md" color="red">
+                      {r.name.slice(0, 2)}
+                    </Avatar>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Anchor component={Link} to={`/squads/${r.squad_id}`} size="sm" className="tap-link">
+                        {r.name}
+                      </Anchor>
+                      <Text size="xs" c="dimmed">
+                        {r.direction_display} · бойцов {r.members} · на бойца {r.per_member}
+                      </Text>
+                    </div>
+                    <Text fw={700}>{r.points}</Text>
+                  </Group>
+                </ListCard>
+              ))}
+            </CardList>
+          )}
+          {squadRating.data && (
+            <Table.ScrollContainer minWidth={420} visibleFrom="sm">
               <Table striped highlightOnHover verticalSpacing={6}>
                 <Table.Thead>
                   <Table.Tr>

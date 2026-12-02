@@ -1,0 +1,126 @@
+/* Мобильные размеры и контраст. Один брейкпоинт «телефон»: до 48em (sm). */
+
+/* Контраст приглушённого текста не ниже 4.5:1 */
+html:root[data-mantine-color-scheme='light'] {
+  --mantine-color-dimmed: #5f6670;
+}
+html:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-dimmed: #b0b3b8;
+}
+
+/* Светлые бейджи зелёный, жёлтый, оранжевый в светлой теме: текст темнее, контраст не ниже 4.5:1 */
+html:root[data-mantine-color-scheme='light'] {
+  --mantine-color-green-light-color: #1f6b2d;
+  --mantine-color-yellow-light-color: #7d4a00;
+  --mantine-color-orange-light-color: #a33a05;
+  /* заливка зелёного (кнопка «Согласовать», бейдж «Вы записаны») с белым текстом */
+  --mantine-color-green-filled: #2a7d3a;
+  --mantine-color-green-filled-hover: #236a30;
+}
+
+/* Одиночная ссылка (назад, имя в карточке): зона касания 44 px, в тексте не применять */
+@media (max-width: 48em) {
+  .tap-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mantine-Modal-close,
+  .mantine-Drawer-close,
+  .mantine-CloseButton-root {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mantine-NumberInput-controls {
+    display: none;
+  }
+  .mantine-NumberInput-input {
+    padding-inline-end: 12px;
+  }
+  .mantine-ActionIcon-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mantine-Input-input,
+  .mantine-InputWrapper-root input,
+  .mantine-Textarea-input,
+  .mantine-Select-input,
+  .mantine-NumberInput-input,
+  .mantine-PasswordInput-innerInput {
+    font-size: 16px;
+  }
+  .mantine-Input-input,
+  .mantine-Select-input,
+  .mantine-NumberInput-input,
+  .mantine-PasswordInput-input,
+  .mantine-PasswordInput-innerInput {
+    min-height: 44px;
+    height: 44px;
+  }
+  .mantine-Textarea-input {
+    min-height: 44px;
+  }
+  .mantine-PasswordInput-visibilityToggle {
+    width: 44px;
+    height: 44px;
+  }
+  .mantine-Button-root:not([data-variant='transparent']) {
+    min-height: 44px;
+    height: auto;
+    /* при height:auto внутренний блок не растягивается, поэтому центрируем сами */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mantine-Button-root[data-size*='compact'] {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .mantine-Tabs-tab {
+    min-height: 44px;
+  }
+  .mantine-SegmentedControl-label {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .mantine-Checkbox-root,
+  .mantine-Switch-root {
+    min-height: 32px;
+  }
+  .mantine-Checkbox-label,
+  .mantine-Switch-label {
+    padding-block: 6px;
+  }
+  .mantine-Menu-item {
+    min-height: 44px;
+  }
+  .mantine-Badge-root[role='button'],
+  button.mantine-Badge-root,
+  a.mantine-Badge-root {
+    min-height: 44px;
+  }
+}
+
+/* Вкладки списка в одну строку с горизонтальной прокруткой, без переноса */
+@media (max-width: 48em) {
+  .mantine-Tabs-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Длинная подпись кнопки переносится, а не обрезается */
+@media (max-width: 48em) {
+  .mantine-Button-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding-block: 2px;
+  }
+}

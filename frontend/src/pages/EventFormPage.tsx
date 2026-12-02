@@ -1,5 +1,5 @@
 import {
-  Alert, Anchor, Button, Checkbox, Group, Loader, NumberInput, Paper, Select, SimpleGrid, Stack,
+  Alert, Anchor, Button, Checkbox, Group, NumberInput, Paper, Select, SimpleGrid, Stack,
   Text, Textarea, TextInput, Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,8 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { BottomBar } from '../components/BottomBar'
+import { PageSkeleton } from '../components/Skeletons'
 import { fromLocalInput, toLocalInput } from '../format'
 import {
   REGISTRATION_MODES, type Paginated, type RegistrationMode, type ShtabEvent, type Sphere, type Squad,
@@ -21,7 +23,7 @@ export function EventFormPage() {
     enabled: editing,
   })
 
-  if (editing && event.isPending) return <Loader />
+  if (editing && event.isPending) return <PageSkeleton rows={3} height={120} />
   if (editing && event.error) return <Alert color="red">Мероприятие не найдено</Alert>
   // key: форма инициализируется заново, когда данные загрузились
   return <EventForm key={event.data?.id ?? 'new'} event={event.data ?? null} />
@@ -121,6 +123,17 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
       : null
   const canSubmit = !event || event.status === 'draft' || event.status === 'rejected'
 
+  const draftButton = canSubmit && (
+    <Button variant="default" loading={save.isPending} onClick={() => save.mutate(false)}>
+      Сохранить черновик
+    </Button>
+  )
+  const submitButton = (
+    <Button type="submit" form="event-form" loading={save.isPending}>
+      {!canSubmit ? 'Сохранить' : needsReview ? 'Отправить на согласование' : 'Опубликовать'}
+    </Button>
+  )
+
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     save.mutate(canSubmit)
@@ -128,7 +141,7 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
 
   return (
     <>
-      <Anchor component={Link} to={event ? `/events/${event.id}` : '/events'} size="sm">
+      <Anchor className="tap-link" component={Link} to={event ? `/events/${event.id}` : '/events'} size="sm">
         ← {event ? 'К мероприятию' : 'Все мероприятия'}
       </Anchor>
       <Title order={2} mt="xs" mb="md">
@@ -140,7 +153,7 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
         </Alert>
       )}
       <Paper withBorder p="lg" maw={760}>
-        <form onSubmit={onSubmit}>
+        <form id="event-form" onSubmit={onSubmit}>
           <Stack>
             {generalError && <Alert color="red">{generalError}</Alert>}
             <TextInput
@@ -219,7 +232,7 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
                 error={errors.capacity}
               />
             </SimpleGrid>
-            <SimpleGrid cols={3}>
+            <SimpleGrid cols={{ base: 1, xs: 3 }}>
               {(
                 [
                   ['points_participant', 'Баллы участнику'],
@@ -251,19 +264,17 @@ function EventForm({ event }: { event: ShtabEvent | null }) {
                 onChange={(e) => setOpenToAll(e.currentTarget.checked)}
               />
             )}
-            <Group justify="flex-end" mt="sm">
-              {canSubmit && (
-                <Button variant="default" loading={save.isPending} onClick={() => save.mutate(false)}>
-                  Сохранить черновик
-                </Button>
-              )}
-              <Button type="submit" loading={save.isPending}>
-                {!canSubmit ? 'Сохранить' : needsReview ? 'Отправить на согласование' : 'Опубликовать'}
-              </Button>
+            <Group justify="flex-end" mt="sm" visibleFrom="sm">
+              {draftButton}
+              {submitButton}
             </Group>
           </Stack>
         </form>
       </Paper>
+      <BottomBar>
+        {draftButton}
+        {submitButton}
+      </BottomBar>
     </>
   )
 }
