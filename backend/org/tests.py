@@ -175,3 +175,54 @@ class UserManagementTests(OrgTestBase):
         self.assertEqual(me['permissions']['commanded_squad_ids'], [self.squad.id])
         self.assertFalse(me['permissions']['is_hq_leadership'])
         self.assertTrue(self.as_user(self.hq_head).get('/api/auth/me/').data['permissions']['is_hq_leadership'])
+
+
+class ProfileEditAndTransferTests(OrgTestBase):
+    def test_commander_edits_profile_of_own_fighter(self):
+        response = self.as_user(self.commander).patch(
+            f'/api/org/users/{self.fighter.pk}/', {'phone': '+7911', 'course': 3, 'study_group': 'ПИ-21'},
+            format='json')
+        self.assertEqual(response.status_code, 200)
+        self.fighter.refresh_from_db()
+        self.assertEqual((self.fighter.phone, self.fighter.course, self.fighter.study_group),
+                         ('+7911', 3, 'ПИ-21'))
+
+    def test_commander_cannot_edit_foreign_fighter(self):
+        response = self.as_user(self.commander).patch(
+            f'/api/org/users/{self.stranger.pk}/', {'phone': '1'}, format='json')
+        self.assertEqual(response.status_code, 404)
+
+    def test_fighter_cannot_edit_anyone(self):
+        response = self.as_user(self.fighter).patch(
+            f'/api/org/users/{self.commander.pk}/', {'phone': '1'}, format='json')
+        self.assertEqual(response.status_code, 404)
+
+    def test_login_cannot_be_changed_through_profile(self):
+        self.as_user(self.hq_head).patch(
+            f'/api/org/users/{self.fighter.pk}/', {'username': 'hacked', 'is_superuser': True}, format='json')
+        self.fighter.refresh_from_db()
+        self.assertEqual(self.fighter.username, 'boec')
+        self.assertFalse(self.fighter.is_superuser)
+
+    def test_hq_transfers_fighter_and_history_is_kept(self):
+        response = self.as_user(self.hq_head).post(
+            f'/api/org/users/{self.fighter.pk}/transfer/', {'squad': self.other_squad.pk}, format='json')
+        self.assertEqual(response.status_code, 200)
+        old = Membership.objects.get(user=self.fighter, squad=self.squad)
+        self.assertFalse(old.is_active)
+        self.assertIsNotNone(old.left_at)
+        self.assertTrue(Membership.objects.get(user=self.fighter, squad=self.other_squad).is_active)
+
+    def test_transfer_to_same_squad_changes_only_position(self):
+        self.as_user(self.hq_head).post(
+            f'/api/org/users/{self.fighter.pk}/transfer/',
+            {'squad': self.squad.pk, 'position': P.COMMISSAR}, format='json')
+        self.assertEqual(Membership.objects.filter(user=self.fighter).count(), 1)
+        self.assertEqual(Membership.objects.get(user=self.fighter).position, P.COMMISSAR)
+
+    def test_only_hq_leadership_transfers(self):
+        for user in (self.commander, self.specialist):
+            response = self.as_user(user).post(
+                f'/api/org/users/{self.fighter.pk}/transfer/', {'squad': self.other_squad.pk}, format='json')
+            self.assertIn(response.status_code, (403, 404))
+        self.assertTrue(Membership.objects.get(user=self.fighter, squad=self.squad).is_active)

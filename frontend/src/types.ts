@@ -52,6 +52,9 @@ export interface Member {
   joined_at: string
   // только для командного состава и Штаба:
   username?: string
+  last_name?: string
+  first_name?: string
+  middle_name?: string
   phone?: string
   faculty?: string
   course?: number | null

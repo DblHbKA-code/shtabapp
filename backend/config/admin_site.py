@@ -10,7 +10,7 @@ class ShtabAdminSite(admin.AdminSite):
     site_url = '/'
 
     # сверху то, чем пользуются чаще всего; технические разделы - внизу
-    app_order = ['accounts', 'org', 'events', 'reports', 'gamification', 'notifications']
+    app_order = ['accounts', 'org', 'events', 'reports', 'gamification', 'notifications', 'audit']
 
     def get_app_list(self, request, app_label=None):
         apps = super().get_app_list(request, app_label)

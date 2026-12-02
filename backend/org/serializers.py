@@ -44,6 +44,9 @@ class MemberDetailSerializer(MemberSerializer):
     """Для руководства Штаба и командного состава отряда."""
 
     username = serializers.CharField(source='user.username', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    middle_name = serializers.CharField(source='user.middle_name', read_only=True)
     phone = serializers.CharField(source='user.phone', read_only=True)
     faculty = serializers.CharField(source='user.faculty', read_only=True)
     course = serializers.IntegerField(source='user.course', read_only=True)
@@ -54,7 +57,7 @@ class MemberDetailSerializer(MemberSerializer):
 
     class Meta(MemberSerializer.Meta):
         fields = MemberSerializer.Meta.fields + (
-            'username', 'phone', 'faculty', 'course', 'study_group', 'must_change_password',
+            'username', 'last_name', 'first_name', 'middle_name', 'phone', 'faculty', 'course', 'study_group', 'must_change_password',
         )
 
 
@@ -98,6 +101,23 @@ class HQPositionSerializer(serializers.ModelSerializer):
         if role != HQPosition.Role.DIRECTION_HEAD:
             attrs['rso_direction'] = ''
         return attrs
+
+
+class UserProfileUpdateSerializer(serializers.ModelSerializer):
+    """Правка анкеты бойца командным составом или Штабом (логин и пароль не меняются)."""
+
+    class Meta:
+        model = User
+        fields = ('last_name', 'first_name', 'middle_name', 'phone', 'birth_date',
+                  'faculty', 'course', 'study_group')
+        extra_kwargs = {'course': {'min_value': 1, 'max_value': 6}}
+
+
+class TransferSerializer(serializers.Serializer):
+    squad = serializers.PrimaryKeyRelatedField(queryset=Squad.objects.filter(is_active=True))
+    position = serializers.ChoiceField(
+        choices=Membership.Position.choices, default=Membership.Position.FIGHTER,
+    )
 
 
 class UserBriefSerializer(serializers.ModelSerializer):

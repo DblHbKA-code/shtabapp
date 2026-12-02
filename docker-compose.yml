@@ -53,6 +53,17 @@ services:
       backend:
         condition: service_healthy
 
+  # оповещение о сбое сайта; включается задачей ALERT_* в .env: docker compose --profile monitor up -d
+  monitor:
+    build: ./backend
+    restart: unless-stopped
+    profiles: ["monitor"]
+    env_file: .env
+    environment: *backend-env
+    command: ["python", "manage.py", "monitor_site", "--url", "http://web/api/health/"]
+    depends_on:
+      - web
+
   web:
     build: ./frontend
     restart: unless-stopped

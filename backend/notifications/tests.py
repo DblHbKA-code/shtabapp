@@ -187,3 +187,27 @@ class VapidCommandTests(TestCase):
             public = _vapid().public_key.public_bytes(
                 serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
         self.assertEqual(urlsafe_b64encode(public).rstrip(b'=').decode(), lines['VAPID_PUBLIC_KEY'])
+
+
+class MonitorTests(TestCase):
+    def test_alert_after_repeated_failures_and_on_recovery(self):
+        from .monitor import Watcher
+        sent = []
+        watcher = Watcher(sent.append, fails_before_alert=3)
+        for healthy in (False, False):
+            watcher.check(healthy)
+        self.assertEqual(sent, [])  # единичные сбои не тревожат
+        watcher.check(False)
+        watcher.check(False)
+        self.assertEqual(len(sent), 1)  # о падении сообщено один раз
+        watcher.check(True)
+        self.assertEqual(len(sent), 2)
+        self.assertIn('снова', sent[1])
+
+    def test_short_blip_is_forgiven(self):
+        from .monitor import Watcher
+        sent = []
+        watcher = Watcher(sent.append, fails_before_alert=3)
+        for healthy in (False, False, True, False, False, True):
+            watcher.check(healthy)
+        self.assertEqual(sent, [])

@@ -10,6 +10,8 @@ import { canManageSquad, useAuth } from '../auth'
 import { AddMemberModal } from '../components/AddMemberModal'
 import { AdjustPointsModal } from '../components/AdjustPointsModal'
 import { CredentialsModal } from '../components/CredentialsModal'
+import { EditMemberModal } from '../components/EditMemberModal'
+import { TransferModal } from '../components/TransferModal'
 import { SemestersSection } from '../components/SemestersSection'
 import { SquadFormModal } from '../components/SquadFormModal'
 import { POSITIONS, type Credentials, type Member, type Position, type Squad } from '../types'
@@ -25,6 +27,8 @@ export function SquadPage() {
   const [credentials, setCredentials] = useState<Credentials[] | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [adjusting, setAdjusting] = useState(false)
+  const [editingMember, setEditingMember] = useState<Member | null>(null)
+  const [transferring, setTransferring] = useState<Member | null>(null)
 
   const isLeadership = Boolean(user?.permissions.is_hq_leadership)
   const manager = canManageSquad(user, squadId)
@@ -217,6 +221,10 @@ export function SquadPage() {
                               </ActionIcon>
                             </Menu.Target>
                             <Menu.Dropdown>
+                              <Menu.Item onClick={() => setEditingMember(m)}>Изменить анкету</Menu.Item>
+                              {isLeadership && (
+                                <Menu.Item onClick={() => setTransferring(m)}>Перевести в другой отряд</Menu.Item>
+                              )}
                               <Menu.Item onClick={() => resetPassword.mutate(m)}>Сбросить пароль</Menu.Item>
                               <Menu.Item
                                 color="red"
@@ -257,6 +265,8 @@ export function SquadPage() {
           onDone={() => queryClient.invalidateQueries({ queryKey: ['rating'] })}
         />
       )}
+      <EditMemberModal member={editingMember} onClose={() => setEditingMember(null)} />
+      <TransferModal member={transferring} currentSquadId={squadId} onClose={() => setTransferring(null)} />
       <CredentialsModal items={credentials} onClose={() => setCredentials(null)} />
     </>
   )

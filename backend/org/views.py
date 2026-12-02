@@ -21,7 +21,7 @@ from .permissions import (
 from .serializers import (
     HQPositionSerializer, MemberDetailSerializer, MembershipUpdateSerializer,
     MemberSerializer, NewAccountSerializer, NewMemberSerializer, SquadSerializer,
-    UserBriefSerializer,
+    TransferSerializer, UserBriefSerializer, UserProfileUpdateSerializer,
 )
 
 
@@ -142,8 +142,11 @@ class HQPositionViewSet(viewsets.ModelViewSet):
         position.save(update_fields=['is_active'])
 
 
-class UserViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
-    """Поиск пользователей, выдача аккаунтов Штабом, сброс паролей."""
+class UserViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin,
+                  viewsets.GenericViewSet):
+    """Поиск пользователей, выдача аккаунтов, правка анкеты, перевод между отрядами, сброс паролей."""
+
+    http_method_names = ['get', 'post', 'patch', 'head', 'options']
 
     serializer_class = UserBriefSerializer
     filter_backends = [SearchFilter]
@@ -173,6 +176,38 @@ class UserViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.Gener
             'username': user.username,
             'password': password,
         }, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        target = self.get_object()
+        if not can_manage_user(request.user, target):
+            raise PermissionDenied('Нет прав на правку этого профиля.')
+        serializer = UserProfileUpdateSerializer(target, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UserBriefSerializer(self.get_queryset().get(pk=target.pk)).data)
+
+    @action(detail=True, methods=['post'])
+    def transfer(self, request, pk=None):
+        """Перевод в другой отряд (только руководство Штаба): прежнее членство закрывается датой."""
+        if not is_hq_leadership(request.user):
+            raise PermissionDenied('Переводит между отрядами руководство Штаба.')
+        target = self.get_object()
+        serializer = TransferSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        squad = serializer.validated_data['squad']
+        position = serializer.validated_data['position']
+        with transaction.atomic():
+            current = Membership.objects.filter(user=target, is_active=True).first()
+            if current and current.squad_id == squad.pk:
+                current.position = position
+                current.save(update_fields=['position'])
+            else:
+                if current:
+                    current.is_active = False
+                    current.left_at = timezone.localdate()
+                    current.save(update_fields=['is_active', 'left_at'])
+                Membership.objects.create(user=target, squad=squad, position=position)
+        return Response(UserBriefSerializer(self.get_queryset().get(pk=target.pk)).data)
 
     @action(detail=True, methods=['post'], url_path='reset-password')
     def reset_password(self, request, pk=None):
