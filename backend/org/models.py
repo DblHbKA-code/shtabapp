@@ -1,6 +1,7 @@
 """Структура Штаба: отряды, должности в Штабе, членство бойцов в отрядах."""
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
@@ -127,6 +128,13 @@ class HQPosition(models.Model):
     @property
     def is_leadership(self) -> bool:
         return self.role in self.LEADERSHIP_ROLES
+
+    def clean(self):
+        # одинаковое правило для админки и API: у руководителя направления направление обязательно
+        if self.role == self.Role.DIRECTION_HEAD and not self.rso_direction:
+            raise ValidationError({'rso_direction': 'Укажите направление: ССхО или СЭО.'})
+        if self.role != self.Role.DIRECTION_HEAD:
+            self.rso_direction = ''
 
     def __str__(self) -> str:
         suffix = f' ({self.direction})' if self.direction else ''

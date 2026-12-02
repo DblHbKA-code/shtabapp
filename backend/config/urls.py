@@ -5,10 +5,6 @@ from django.urls import include, path
 
 from .health import health
 
-admin.site.site_header = 'Штаб СО КубГАУ'
-admin.site.site_title = 'Штаб СО КубГАУ'
-admin.site.index_title = 'Администрирование'
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('accounts.urls')),

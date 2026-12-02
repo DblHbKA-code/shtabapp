@@ -52,6 +52,15 @@ def task_assigned(task: EventTask, actor) -> int:
                   f'Мероприятие «{task.event.title}».{due}', f'/events/{task.event_id}')
 
 
+def cleanup_notifications(now=None) -> int:
+    """Чистка ленты: прочитанные старше 60 дней и любые старше 180 удаляются (таблица не растёт вечно)."""
+    now = now or timezone.now()
+    old_read = Notification.objects.filter(read_at__isnull=False, created_at__lt=now - timedelta(days=60))
+    very_old = Notification.objects.filter(created_at__lt=now - timedelta(days=180))
+    deleted = old_read.delete()[0]
+    return deleted + very_old.delete()[0]
+
+
 def send_reminders(now=None) -> int:
     """Напоминания: мероприятие начнётся в ближайшие сутки, срок задачи завтра."""
     now = now or timezone.now()

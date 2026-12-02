@@ -83,6 +83,9 @@ class Event(models.Model):
         verbose_name = 'мероприятие'
         verbose_name_plural = 'мероприятия'
         ordering = ['starts_at']
+        indexes = [
+            models.Index(fields=['status', 'starts_at'], name='event_status_start_idx'),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(ends_at__gte=models.F('starts_at')),
@@ -141,6 +144,10 @@ class Participation(models.Model):
         verbose_name = 'участие'
         verbose_name_plural = 'участие в мероприятиях'
         ordering = ['squad__name', 'user__last_name', 'user__first_name']
+        indexes = [
+            # баллы, значки и рейтинги: отметки присутствия конкретного бойца
+            models.Index(fields=['user', 'attended'], name='participation_user_att_idx'),
+        ]
         constraints = [
             models.UniqueConstraint(fields=['event', 'user'], name='one_participation_per_event'),
         ]
@@ -175,6 +182,10 @@ class EventTask(models.Model):
         verbose_name = 'задача'
         verbose_name_plural = 'задачи по мероприятиям'
         ordering = ['due_date', 'id']
+        indexes = [
+            # «мои задачи» и напоминания по срокам
+            models.Index(fields=['assignee', 'status', 'due_date'], name='task_assignee_status_idx'),
+        ]
 
     def __str__(self) -> str:
         return self.title
