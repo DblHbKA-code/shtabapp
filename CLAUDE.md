@@ -2,7 +2,7 @@
 
 PWA Штаба студенческих отрядов КубГАУ: Django + DRF, React + TypeScript, Docker.
 Общение, интерфейс, документы и коммиты - на русском, тире только дефис `-`.
-Этапы 0-5 готовы, сервер не куплен; сейчас - администрирование и подготовка к внедрению.
+Этапы 0-5 готовы; для сервера выбран Timeweb Cloud (`docs/SERVER-TIMEWEB.md`), на 03.12.2026 ещё не куплен; сейчас - администрирование и подготовка к внедрению.
 
 ## Куда смотреть
 - **Решения пользователя и их причины** (права, отчёты, геймификация, бойцовка по Положению РСО, что убрано): `docs/DECISIONS.md`.
@@ -21,7 +21,7 @@ PWA Штаба студенческих отрядов КубГАУ: Django + DR
 - Тесты Django запускать из `backend/`: из корня Django их не находит.
 - Демо-данные: `backend\.venv\Scripts\python backend\manage.py seed_dev --demo` (пароли тестовых аккаунтов - в `backend/.env`).
 - Серверы для браузера - `.claude/launch.json`; с телефона - по Wi-Fi на `http://<IP компьютера>:8088` через Docker (`docs/DEPLOY.md`).
-  Туннели (`scripts\tunnel.ps1`) у пользователя тормозит клиент Happ (TUN): Cloudflare не подключается, SSH медленный.
+  У пользователя включён Happ (TUN): `scripts\tunnel.ps1 -Via cloudflare` обходит его привязкой к Wi-Fi, SSH-туннель медленный.
 - Если `node` не найден в PowerShell: `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
 
 ## Соглашения и подводные камни

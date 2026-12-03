@@ -45,5 +45,19 @@ if ($Via -eq 'ssh') {
     Write-Output 'Ищите строку с адресом https://....trycloudflare.com и откройте его на телефоне.'
     Write-Output ''
     # http2 вместо QUIC: многие сети блокируют UDP, через который работает QUIC
-    cloudflared tunnel --no-autoupdate --protocol http2 --url "http://localhost:$port"
+    $cfArgs = @('tunnel', '--no-autoupdate', '--protocol', 'http2', '--url', "http://localhost:$port")
+    # VPN в режиме TUN (например, Happ) уводит туннель через свой сервер, и тот рвётся (ошибка 1033).
+    # Тогда привязываем cloudflared к адресу настоящего сетевого адаптера: его трафик идёт мимо VPN.
+    $tun = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Name -match 'tun' }
+    if ($tun) {
+        $direct = Get-NetIPConfiguration |
+            Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.HardwareInterface } |
+            Select-Object -First 1
+        if ($direct) {
+            $ip = @($direct.IPv4Address)[0].IPAddress
+            Write-Output "Включён VPN ($($tun.Name)): туннель пойдёт напрямую через $($direct.InterfaceAlias) ($ip)."
+            $cfArgs += @('--edge-bind-address', $ip)
+        }
+    }
+    cloudflared @cfArgs
 }
