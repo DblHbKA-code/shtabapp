@@ -124,3 +124,19 @@ html:root[data-mantine-color-scheme='light'] {
     padding-block: 2px;
   }
 }
+
+@media (max-width: 48em) {
+  /* кнопки действий: две равные колонки, одиночная последняя на всю ширину */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .action-grid > :nth-last-child(1 of :not(input)):nth-child(odd of :not(input)) {
+    grid-column: 1 / -1;
+  }
+  /* поля фильтров во всю ширину, а не разной длины */
+  .stack-fields > * {
+    width: 100% !important;
+  }
+}

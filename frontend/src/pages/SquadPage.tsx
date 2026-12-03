@@ -144,7 +144,7 @@ export function SquadPage() {
           </div>
         </Group>
         {(manager || isLeadership) && (
-          <Group gap="xs">
+          <Group gap="xs" className="action-grid">
             {manager && <Button onClick={() => setAdding(true)}>Добавить бойца</Button>}
             {manager && (
               <FileButton onChange={(f) => f && uploadEmblem.mutate(f)} accept="image/png,image/jpeg,image/webp">

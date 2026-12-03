@@ -1,6 +1,6 @@
-import { Avatar, Box, Button, Card, Group, Stack, Text, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Avatar, Button, Card, Group, Stack, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 
 export const ASSISTANT_NAME = 'Помощник Штаба'
@@ -20,32 +20,13 @@ export interface AssistantData {
 export const useAssistant = () =>
   useQuery({ queryKey: ['assistant'], queryFn: () => api<AssistantData>('/assistant/'), staleTime: 30_000 })
 
-/** Круглый слон в правом нижнем углу всех экранов. Там, где внизу своя кнопка или панель, встаёт выше неё. */
-export function AssistantFab() {
-  const { pathname } = useLocation()
-  if (pathname === '/assistant') return null
-  const raised = pathname.startsWith('/events')
-  const nav = 'calc(56px + env(safe-area-inset-bottom))'
+/** Слон в шапке рядом с колокольчиком: всегда под рукой и ничего не перекрывает. */
+export function AssistantButton() {
   return (
-    <>
-      {/* пустое место, чтобы слон не закрывал конец страницы */}
-      <Box h={64} aria-hidden="true" />
-      <Box
-        pos="fixed"
-        right={16}
-        bottom={{ base: `calc(${nav} + ${raised ? 88 : 12}px)`, sm: 24 }}
-        style={{ zIndex: 140 }}
-      >
-        <UnstyledButton component={Link} to="/assistant" aria-label={ASSISTANT_NAME} display="block">
-          <Avatar
-            src={ASSISTANT_AVATAR}
-            size={56}
-            radius="xl"
-            style={{ border: '2px solid var(--mantine-color-red-8)', boxShadow: 'var(--mantine-shadow-md)' }}
-          />
-        </UnstyledButton>
-      </Box>
-    </>
+    <ActionIcon component={Link} to="/assistant" variant="subtle" color="gray" size={44} radius="xl"
+      aria-label={ASSISTANT_NAME}>
+      <Avatar src={ASSISTANT_AVATAR} size={34} radius="xl" style={{ border: '2px solid var(--mantine-color-red-8)' }} />
+    </ActionIcon>
   )
 }
 

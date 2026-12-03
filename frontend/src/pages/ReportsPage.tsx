@@ -106,7 +106,7 @@ export function ReportsPage() {
       </Title>
 
       <Paper withBorder p="sm" mb="md">
-        <Group align="flex-end" gap="sm">
+        <Group align="flex-end" gap="sm" className="stack-fields">
           <Select
             label="Период"
             data={PRESETS}

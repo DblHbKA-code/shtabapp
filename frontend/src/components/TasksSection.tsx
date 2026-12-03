@@ -45,7 +45,7 @@ function NewTaskForm({ eventId, onDone }: { eventId: number; onDone: () => void 
             <Alert color="red">{mutation.error instanceof ApiError ? mutation.error.message : 'Ошибка'}</Alert>
           )}
           <TextInput placeholder="Что нужно сделать" required value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
-          <Group grow align="flex-start">
+          <Group grow align="flex-start" className="stack-fields">
             <Select
               placeholder="Ответственный"
               searchable

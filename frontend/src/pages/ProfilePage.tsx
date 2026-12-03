@@ -170,7 +170,7 @@ export function ProfilePage() {
               </Badge>
             </Group>
           </div>
-          <Group gap="xs">
+          <Group gap="xs" className="action-grid">
             {isSelf && (
               <Button component={Link} to="/looks" variant="white" color="dark">
                 Персонализация

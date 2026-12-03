@@ -5,7 +5,7 @@ import { useDisclosure } from '@mantine/hooks'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth'
-import { AssistantFab } from './components/assistant'
+import { AssistantButton } from './components/assistant'
 import { NotificationBell } from './components/NotificationBell'
 
 type NavItem = { to: string; label: string; exact: boolean }
@@ -99,6 +99,7 @@ export function Layout() {
             </Text>
           </UnstyledButton>
           <Group gap={4} wrap="nowrap">
+            <AssistantButton />
             <NotificationBell />
             <Menu position="bottom-end">
               <Menu.Target>
@@ -132,7 +133,6 @@ export function Layout() {
 
       <AppShell.Main>
         <Outlet />
-        <AssistantFab />
       </AppShell.Main>
 
       <AppShell.Footer hiddenFrom="sm" p={0} component="nav" aria-label="Основная навигация"
@@ -196,7 +196,7 @@ function TabLabel({ icon, label, active }: { icon: ReactNode; label: string; act
   return (
     <>
       {icon}
-      <span style={{ fontSize: 11, lineHeight: 1.1, whiteSpace: 'nowrap', fontWeight: active ? 700 : 500 }}>{label}</span>
+      <span style={{ fontSize: 'clamp(9px, 2.8vw, 11px)', letterSpacing: '-0.01em', lineHeight: 1.1, whiteSpace: 'nowrap', fontWeight: active ? 700 : 500 }}>{label}</span>
     </>
   )
 }

@@ -205,23 +205,29 @@ function ReportView({ report }: { report: ReportDetail }) {
       </Paper>
 
       {report.participants.length > 0 && (
-        <Table.ScrollContainer minWidth={360} mt="sm">
+        <Table.ScrollContainer minWidth={0} mt="sm">
           <Table striped verticalSpacing={4}>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>№</Table.Th>
                 <Table.Th>ФИО</Table.Th>
-                <Table.Th>Отряд</Table.Th>
-                <Table.Th>Роль</Table.Th>
+                <Table.Th visibleFrom="sm">Отряд</Table.Th>
+                <Table.Th visibleFrom="sm">Роль</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {report.participants.map((p, i) => (
                 <Table.Tr key={p.id}>
                   <Table.Td>{i + 1}</Table.Td>
-                  <Table.Td>{p.full_name}</Table.Td>
-                  <Table.Td>{p.squad_name ?? '-'}</Table.Td>
-                  <Table.Td>{p.role_display}</Table.Td>
+                  <Table.Td>
+                    {p.full_name}
+                    {/* на телефоне отряд и роль строкой под именем, чтобы таблица не уезжала за край */}
+                    <Text size="xs" c="dimmed" hiddenFrom="sm">
+                      {p.squad_name ?? '-'} · {p.role_display}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td visibleFrom="sm">{p.squad_name ?? '-'}</Table.Td>
+                  <Table.Td visibleFrom="sm">{p.role_display}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
