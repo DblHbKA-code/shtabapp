@@ -108,7 +108,7 @@ def buy(request, cosmetic_id):
         User.objects.select_for_update().get(pk=request.user.pk)
         item = get_object_or_404(Cosmetic, pk=cosmetic_id, is_active=True)
         if item.admin_only and not request.user.is_superuser:
-            raise PermissionDenied('Это пасхалка: она есть только у администратора.')
+            raise PermissionDenied('Это пасхалка: её нельзя купить, только получить от администратора.')
         if item.id in owned_ids(request.user.pk):
             raise ValidationError('Уже есть.')
         if scoring.earned(scoring.user_stats([request.user.pk])[request.user.pk]) < item.min_level_points:

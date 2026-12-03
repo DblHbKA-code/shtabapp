@@ -123,7 +123,8 @@ class Cosmetic(models.Model):
     )
     admin_only = models.BooleanField(
         'пасхалка', default=False,
-        help_text='Видна всем в каталоге, но получить и надеть может только администратор (суперпользователь).',
+        help_text='Видна всем в каталоге, но купить нельзя: есть у администратора (суперпользователя) '
+                  'и у тех, кому выдана в разделе «выданное и купленное».',
     )
     order = models.PositiveSmallIntegerField('порядок', default=100)
     is_active = models.BooleanField('доступно', default=True)
@@ -149,8 +150,8 @@ class OwnedCosmetic(models.Model):
     purchased_at = models.DateTimeField('куплено', auto_now_add=True)
 
     class Meta:
-        verbose_name = 'купленный элемент'
-        verbose_name_plural = 'персонализация: покупки'
+        verbose_name = 'элемент у бойца'
+        verbose_name_plural = 'персонализация: выданное и купленное'
         constraints = [
             models.UniqueConstraint(fields=['user', 'cosmetic'], name='cosmetic_bought_once'),
         ]

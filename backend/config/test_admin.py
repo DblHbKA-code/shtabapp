@@ -12,7 +12,8 @@ from django.utils import timezone
 
 from accounts.models import User
 from events.models import Event, EventTask, Participation, Sphere
-from gamification.models import Cosmetic, ExPatch, LaborSemester, OwnedCosmetic, PointsAdjustment
+from gamification.looks import owned_ids
+from gamification.models import Cosmetic, ExPatch, LaborSemester, OwnedCosmetic, PointsAdjustment, UserLook
 from notifications.events import cleanup_notifications
 from notifications.models import Notification, PushSubscription
 from org.models import HQPosition, Membership, Squad
@@ -166,8 +167,26 @@ class ProtectionTests(AdminBase):
 
     def test_notifications_and_purchases_are_not_hand_editable(self):
         self.assertEqual(self.client.get(self.url(Notification, 'add')).status_code, 403)
-        self.assertEqual(self.client.get(self.url(OwnedCosmetic, 'add')).status_code, 403)
         self.assertEqual(self.client.get(self.url(PushSubscription, 'add')).status_code, 403)
+        bought = OwnedCosmetic.objects.create(
+            user=self.ivan, cosmetic=Cosmetic.objects.filter(price__gt=0).first(), price=40)
+        self.assertEqual(self.client.get(self.url(OwnedCosmetic, 'delete', bought.pk)).status_code, 403)
+
+    def test_admin_gives_easter_egg_and_takes_it_back(self):
+        egg = Cosmetic.objects.get(kind='prefix', admin_only=True)
+        resp = self.client.post(self.url(OwnedCosmetic, 'add'), {'user': self.ivan.pk, 'cosmetic': egg.pk})
+        self.assertEqual(resp.status_code, 302)
+        owned = OwnedCosmetic.objects.get(user=self.ivan, cosmetic=egg)
+        self.assertEqual(owned.price, 0)
+
+        self.assertIn(egg.pk, owned_ids(self.ivan.pk))
+        look = UserLook.objects.create(user=self.ivan)
+        look.equipped.add(egg)
+
+        resp = self.client.post(self.url(OwnedCosmetic, 'delete', owned.pk), {'post': 'yes'})
+        self.assertEqual(resp.status_code, 302)
+        self.assertNotIn(egg.pk, owned_ids(self.ivan.pk))
+        self.assertFalse(look.equipped.exists())
 
 
 class ActionTests(AdminBase):

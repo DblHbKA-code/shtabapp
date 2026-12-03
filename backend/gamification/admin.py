@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import (
-    Achievement, Chevron, Cosmetic, ExPatch, LaborSemester, Level, OwnedCosmetic, PointsAdjustment,
+    Achievement, Chevron, Cosmetic, ExPatch, LaborSemester, Level, OwnedCosmetic, PointsAdjustment, UserLook,
 )
 
 
@@ -61,15 +61,46 @@ class CosmeticAdmin(admin.ModelAdmin):
 
 @admin.register(OwnedCosmetic)
 class OwnedCosmeticAdmin(admin.ModelAdmin):
-    list_display = ('purchased_at', 'user', 'cosmetic', 'price')
-    list_filter = ('cosmetic__kind',)
-    list_select_related = ('user', 'cosmetic')
-    search_fields = ('user__last_name', 'cosmetic__name')
-    readonly_fields = ('user', 'cosmetic', 'price', 'purchased_at')
+    """Покупки бойцов и выдача вещей администратором (цена 0)."""
 
-    # Покупки - тоже журнал: ими тратятся баллы, добавлять или менять их руками нельзя.
-    def has_add_permission(self, request):
-        return False
+    list_display = ('purchased_at', 'user', 'cosmetic', 'price')
+    list_filter = ('cosmetic__kind', 'cosmetic__admin_only')
+    list_select_related = ('user', 'cosmetic')
+    search_fields = ('user__last_name', 'user__username', 'cosmetic__name')
+    autocomplete_fields = ('user', 'cosmetic')
+
+    def get_fields(self, request, obj=None):
+        return ('user', 'cosmetic', 'price', 'purchased_at') if obj else ('user', 'cosmetic')
+
+    def get_readonly_fields(self, request, obj=None):
+        return self.get_fields(request, obj) if obj else ()
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.price = 0  # выданное не тратит баллы бойца
+        super().save_model(request, obj, form, change)
+
+    # Покупки за баллы - журнал, их не трогаем. Забрать можно только выданное бесплатно.
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and (obj is None or obj.price == 0)
+
+    def delete_model(self, request, obj):
+        self._unequip(obj)
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        for owned in queryset:
+            self._unequip(owned)
+        super().delete_queryset(request, queryset)
+
+    @staticmethod
+    def _unequip(owned):
+        # пасхалки администратора принадлежат ему и без записи о выдаче
+        if owned.cosmetic.admin_only and owned.user.is_superuser:
+            return
+        look = UserLook.objects.filter(user_id=owned.user_id).first()
+        if look:
+            look.equipped.remove(owned.cosmetic_id)
 
 
 @admin.register(Chevron)

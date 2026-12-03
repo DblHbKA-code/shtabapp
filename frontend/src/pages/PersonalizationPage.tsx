@@ -155,7 +155,7 @@ export function PersonalizationPage() {
                     </Button>
                   )
                 } else if (item.admin_only) {
-                  action = <Text size="xs" c="dimmed">только у админа</Text>
+                  action = <Text size="xs" c="dimmed">выдаёт админ</Text>
                 } else if (!item.available) {
                   action = <Text size="xs" c="dimmed">с {item.min_level_points} баллов</Text>
                 } else {
@@ -177,7 +177,7 @@ export function PersonalizationPage() {
                         </Text>
                         <Group gap={4} mt={2}>
                           {item.admin_only && (
-                            <Badge size="xs" color="grape" variant="light" title="Пасхалка: есть только у администратора">
+                            <Badge size="xs" color="grape" variant="light" title="Пасхалка: не продаётся, выдаёт администратор">
                               🥚 пасхалка
                             </Badge>
                           )}
